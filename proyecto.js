@@ -59,35 +59,25 @@
     if (!s.title) return '';
     return `<div class="block-head"><div class="bh-title"><h2 data-a="lines">${s.title}</h2></div>${s.text ? `<p class="deck" data-a="fill">${s.text}</p>` : ''}</div>`;
   };
-  /* Muro de exposición: las piezas cuelgan a distintas escalas y alturas, como en una sala. La primera es la
-     grande; las demás van de a dos, la segunda más abajo. El tamaño de cada una sale de su proporción: una
-     vertical nunca ocupa tanto ancho como una horizontal (se vería enorme). */
+  /* Muro de piezas sobre 8 columnas, en filas alineadas por arriba: una horizontal ocupa la fila entera; las
+     demás van de a dos (4 + 4); una vertical que queda sola ocupa 5. Nada desfasado ni flotando. */
   const wall = (items) => {
-    const n = items.length, ratio = (f) => { const [w, h] = (window.MEDIDAS || {})[f] || [1, 1]; return w / h; };
-    return items.map(([f, cap], i) => {
-      const r = ratio(f), big = r >= 1.2 ? 8 : r >= 0.9 ? 6 : 5;
-      let c, s, o = 0;
-      if (n === 1) { c = 1; s = big; }
-      else if (n === 2) { if (i === 0) { c = 1; s = Math.min(big, 5); } else { c = 6; s = 3; o = 22; } }
-      else if (i === 0) { c = 1; s = big; }
-      else {
-        const k = Math.floor((i - 1) / 2), second = (i - 1) % 2 === 1, last = i === n - 1 && !second;
-        if (last) { c = 3; s = r >= 1.2 ? 6 : 4; }
-        else if (k % 2 === 0) { c = second ? 5 : 1; s = 4; o = second ? 14 : 0; }
-        else { c = second ? 6 : 2; s = second ? 3 : 4; o = second ? 10 : 0; }
-      }
-      return `<figure class="piece w-${i % 3}" data-a="piece" style="--c: ${c}; --s: ${s}; --o: ${o}"><button class="zoom" type="button" aria-label="Ver en grande: ${cap}">${frame(f, pic(f, cap, `(min-width: 1100px) ${Math.round(s * 7)}vw, 100vw`))}</button></figure>`;
-    }).join('');
+    const ratio = (f) => { const [w, h] = (window.MEDIDAS || {})[f] || [1, 1]; return w / h; }, land = (f) => ratio(f) >= 1.2;
+    const span = []; for (let i = 0; i < items.length; i++) {
+      if (land(items[i][0])) span.push(8);
+      else if (items[i + 1] && !land(items[i + 1][0])) { span.push(4, 4); i++; }
+      else span.push(5);
+    }
+    return items.map(([f, cap], i) => `<figure class="piece" data-a="piece" style="--s: ${span[i]}"><button class="zoom" type="button" aria-label="Ver en grande: ${cap}">${frame(f, pic(f, cap, `(min-width: 1100px) ${Math.round(span[i] * 7.5)}vw, 100vw`))}</button></figure>`).join('');
   };
   const SECTION = {
-    /* El encargo y la idea, en una sola sala: lo que pidió el cliente (cuerpo de lectura) y la idea que lo
-       resolvió como titular grande; debajo, corrido a la derecha, por qué funciona. */
+    /* El encargo y la idea, como filas de una ficha: el rótulo cuelga en las tres primeras columnas y el
+       contenido arranca siempre en la cuarta. Una línea fina separa cada fila. */
     text: (s) => `<section class="block story" data-sec><div class="wrap">
-      <div class="brief"><p class="rot" data-a="fade">El encargo</p><p class="lead" data-a="fill">${c.lead}</p></div>
-      ${c.focus ? `<figure class="detail" aria-hidden="true" style="--img: url(${IMG}${c.focus[3] || c.hero[0]}-1600.jpg)"><span class="detail-img"></span><span class="detail-ring"></span></figure>` : ''}
-      <p class="rot story-label" data-a="fade">${s.label}</p>
-      ${s.head ? `<h2 class="story-head" data-a="up">${s.head}</h2>` : ''}
-      <p class="story-text" data-a="fill">${s.text}</p></div></section>`,
+      <div class="row"><p class="rot" data-a="fade">El encargo</p><p class="lead" data-a="fill">${c.lead}</p></div>
+      <div class="row"><p class="rot" data-a="fade">${s.label}</p><div class="row-body">
+        ${s.head ? `<h2 class="story-head" data-a="up">${s.head}</h2>` : ''}<p class="story-text" data-a="fill">${s.text}</p></div></div>
+    </div></section>`,
     reel: (s) => `<section class="block campaign"><div class="wrap" data-sec>${head(s)}</div>
       <div class="reel" data-reel><div class="reel-stage"><div class="reel-track" id="reel-${++reels}" tabindex="0" role="group" aria-label="${s.title}: ${s.items.length} piezas, desliza o usa las flechas">${s.items.map(([f, cap]) => fig(f, cap, SIZES.reel)).join('')}</div>
       ${reelBtns()}</div>${reelNav(s.items.length)}</div></section>`,
@@ -116,9 +106,9 @@
     const lc = (n) => { if (n.length <= 12) return n.length; const w = n.split(' '); let best = n.length; for (let i = 1; i < w.length; i++) best = Math.min(best, Math.max(w.slice(0, i).join(' ').length, w.slice(i).join(' ').length)); return best; };
     main.innerHTML = `
     <section class="pc-hero${c.heroWide ? ' is-wide' : ''}"><div class="wrap">
-      <div class="pc-name"><p class="eyebrow" data-h="fade">${idea.name} · ${p.tipo}</p><h1 style="--lc: ${lc(p.name)}">${p.name}</h1></div>
-      <figure class="piece hero-piece"><button class="zoom" type="button" aria-label="Ver en grande: ${c.hero[1]}">${frame(c.hero[0], pic(c.hero[0], c.hero[1], c.heroWide ? '100vw' : '(min-width: 1100px) 640px, 100vw', false))}</button></figure>
+      <figure class="piece hero-piece"><button class="zoom" type="button" aria-label="Ver en grande: ${c.hero[1]}">${frame(c.hero[0], pic(c.hero[0], c.hero[1], c.heroWide ? '(min-width: 1100px) 94vw, 100vw' : '(min-width: 1100px) 46vw, 100vw', false))}</button></figure>
       <div class="pc-text">
+        <div class="pc-name"><p class="eyebrow" data-h="fade">${idea.name} · ${p.tipo}</p><h1 style="--lc: ${lc(p.name)}">${p.name}</h1></div>
         <p class="pc-line" data-h="up">${p.titular}</p>
         <dl class="meta">${c.meta.map(([t, d]) => `<div data-h="up"><dt>${t}</dt><dd>${d}</dd></div>`).join('')}</dl>
       </div>
@@ -246,21 +236,6 @@
   }
   if (window.Sign) Sign.init();
 
-  /* Detalle: la pieza entera dentro de una ventana que, al bajar, se acerca al punto donde vive la idea (el
-     isotipo, la «O», la figura…). El texto del concepto señala algo que se ve. */
-  const det = main.querySelector('.detail');
-  const detailAt = (u) => {
-    if (!det) return;
-    const [fx, fy, z, alt] = c.focus, [iw, ih] = (window.MEDIDAS || {})[alt || c.hero[0]] || [1, 1], ri = iw / ih;
-    const W = det.clientWidth, H = det.clientHeight, zz = 1 + (z - 1) * u;
-    const w = Math.max(W, H * ri) * zz, h = w / ri;
-    const ox = Math.min(0, Math.max(W - w, W / 2 - (fx / 100) * w)), oy = Math.min(0, Math.max(H - h, H / 2 - (fy / 100) * h));
-    const s = det.firstElementChild.style;
-    s.backgroundSize = `${w.toFixed(1)}px ${h.toFixed(1)}px`; s.backgroundPosition = `${ox.toFixed(1)}px ${oy.toFixed(1)}px`;
-    det.style.setProperty('--u', u.toFixed(3));
-  };
-  if (det) { detailAt(reduce || !G ? 1 : 0); addEventListener('resize', () => detailAt(Number(det.style.getPropertyValue('--u')) || 0)); }
-
   root.classList.add('ready');
   if (!G || reduce) return;
   G.registerPlugin(ScrollTrigger, SplitText);
@@ -384,7 +359,7 @@
         // La pieza sube mientras su máscara se abre de abajo hacia arriba y la imagen se aleja de un primer plano
         .from('.hero-piece', { y: 70, duration: 1.4 }, 0.06)
         .fromTo('.hero-piece .frame', { clipPath: 'inset(100% 0% 0% 0% round 4px)' }, { clipPath: 'inset(0% 0% 0% 0% round 4px)', duration: 1.25, ease: 'expo.inOut', clearProps: 'clipPath' }, 0.06)
-        .fromTo(['.hero-piece .frame > img', intro && intro.lay].filter(Boolean), { scale: 1.45 }, { scale: 1, duration: 1.9, ease: 'expo.out' }, 0.06);
+        .fromTo(['.hero-piece .frame > img', intro && intro.lay].filter(Boolean), { scale: 1.12 }, { scale: 1, duration: 1.6, ease: 'expo.out' }, 0.06);
       main.querySelectorAll('.pc-hero [data-h="up"]').forEach((el) => { tl.from(el, { autoAlpha: 0, y: 22, duration: 0.8 }, t); t += gap; gap = Math.max(0.04, gap * 0.82); });
       // La portada animada espera en su primer cuadro y corre cuando la pieza está a la vista (en las portadas
       // anchas queda debajo del título) y ya se descubrió. Si las capas no cargan, se queda la imagen original.
@@ -394,7 +369,9 @@
         let fired = false; const go = () => { if (fired) return; fired = true; if (opened) fn(); else waiting = fn; };
         // casi entera a la vista; si es más alta que la pantalla, cuando su parte de arriba llega cerca del borde
         const st = ScrollTrigger.create({ trigger: '.hero-piece .frame', once: true,
-          start: () => { const h = document.querySelector('.hero-piece .frame').offsetHeight; return h < innerHeight * 0.85 ? 'center 62%' : `top+=${Math.round(h * 0.3)} 86%`; }, onEnter: go });
+          start: 'top 62%', onEnter: go, // su borde de arriba ya va por encima del 62 % de la pantalla: se ve casi entera
+          // la medida cambia cuando cargan las letras: se revisa en cada recálculo, no solo al crearla
+          onRefresh: (self) => { if (self.start <= 24 + (window.Smooth && Smooth.s ? Smooth.s.scrollTop() : scrollY)) go(); } });
         // Si al cargar ya está a la vista (o le faltan unos píxeles), arranca sin esperar a que se baje
         if (st.start <= 24) go();
       };
@@ -409,7 +386,6 @@
       });
       // Profundidad al salir de la portada: solo en escritorio (en el celular la pieza y el texto van uno debajo
       // del otro y el desfase los montaba)
-      if (innerWidth >= 1100) G.to('.hero-piece', { yPercent: 8, ease: 'none', scrollTrigger: { trigger: '.pc-hero', start: 'top top', end: 'bottom top', scrub: 0.6 } });
       // La pieza principal se inclina hacia el cursor
       const hero = main.querySelector('.pc-hero');
       if (matchMedia('(pointer: fine)').matches) {
@@ -418,8 +394,6 @@
         hero.addEventListener('pointerleave', () => { hx(0); hr(0); });
       }
     }
-    // Al salir de la portada, el texto sube un poco más lento que la página y se atenúa (misma sensación de profundidad que la pieza)
-    if (innerWidth >= 1100) G.to(main.querySelector('.pc-text'), { yPercent: -18, opacity: 0.35, ease: 'none', scrollTrigger: { trigger: '.pc-hero', start: 'top top', end: 'bottom top', scrub: 0.5 } });
     // Filas horizontales: en escritorio avanzan mientras bajas. Se crean antes que el resto para que
     // las piezas de la fila puedan engancharse a su avance (reveal.js lee reel._track).
     G.matchMedia().add('(min-width: 1100px)', () => {
@@ -439,14 +413,8 @@
       main.querySelectorAll('.gal').forEach((gal) => {
         const pin = gal.querySelector('.gal-pin'), wallEl = gal.querySelector('.gal-wall');
         if (wallEl.offsetHeight > pin.offsetHeight + 200) ScrollTrigger.create({ trigger: pin, start: 'top 128px', endTrigger: wallEl, end: () => `bottom ${128 + pin.offsetHeight}px`, pin: true, pinSpacing: false });
-        wallEl.querySelectorAll('.piece').forEach((pc) => {
-          const o = parseFloat(pc.style.getPropertyValue('--o')) || 0; if (!o) return;
-          G.fromTo(pc, { yPercent: 6 }, { yPercent: -10, ease: 'none', scrollTrigger: { trigger: pc, start: 'top bottom', end: 'bottom top', scrub: 0.6 } });
-        });
       });
     });
-    // El detalle se acerca mientras se lee el encargo y llega a la idea justo cuando aparece su titular
-    if (det) { const z = { u: 0 }; G.to(z, { u: 1, ease: 'power1.inOut', onUpdate: () => detailAt(z.u), scrollTrigger: { trigger: det, start: 'top 85%', end: 'center 40%', scrub: 0.8 } }); }
     // Todo lo demás: mismo sistema en cada sección (reveal.js)
     Reveal(main);
     const heroRun = penWork();

@@ -100,11 +100,11 @@
       // todo en propiedades que mueve la tarjeta gráfica
       if (!desk) {
         return tl.fromTo(p, { opacity: 0, x: 0, xPercent: 0, rotation: 0, ...from, y: Math.min(60, from.y || 0) }, { opacity: 1, y: 0, ease: 'power2.out', duration: 1 }, 0)
-          .fromTo(img, { scale: 1.16 }, { scale: 1, ease: 'power2.out', duration: 1 }, 0);
+          .fromTo(img, { scale: 1.05 }, { scale: 1, ease: 'power2.out', duration: 1 }, 0);
       }
       tl.fromTo(p, { opacity: 0, x: 0, y: 0, xPercent: 0, rotation: 0, ...from }, { opacity: 1, x: 0, y: 0, xPercent: 0, rotation: 0, ease: 'power2.out', duration: 1 }, 0)
         .fromTo(frame, { clipPath: clipFrom }, { clipPath: OPEN, ease: 'power3.inOut', duration: 0.94 }, 0)
-        .fromTo(img, { scale: 1.32 }, { scale: 1, ease: 'power2.out', duration: 1 }, 0)
+        .fromTo(img, { scale: 1.06 }, { scale: 1, ease: 'power2.out', duration: 1 }, 0)
         .set(frame, { clipPath: FREE }, 1);
       return tl;
     };
@@ -184,7 +184,7 @@
       // En el celular la ventana se abre con escala (la mueve la tarjeta gráfica), no con máscara
       if (desk) tl.fromTo(frame, { clipPath: 'inset(22% 30% 22% 30% round 18px)' }, { clipPath: OPEN, ease: 'power2.inOut', duration: 0.94 }, 0).set(frame, { clipPath: FREE }, 1);
       else tl.fromTo(frame, { scale: 0.62 }, { scale: 1, ease: 'power2.inOut', duration: 0.94 }, 0);
-      if (wide) tl.fromTo(img, { scale: 1.5 }, { scale: 1, ease: 'power2.out', duration: 1 }, 0);
+      if (wide) tl.fromTo(img, { scale: 1.08 }, { scale: 1, ease: 'power2.out', duration: 1 }, 0);
     });
 
     // Las piezas se inclinan apenas según la velocidad del scroll (hasta 3,5°) y se enderezan al detenerse:

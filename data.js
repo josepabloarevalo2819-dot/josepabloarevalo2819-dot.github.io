@@ -32,7 +32,6 @@ window.PORTAFOLIO = {
     qubik: {
       lead: 'Qubik Timer es un cronómetro web para speedcubers. Necesitaba una marca que se distinguiera en una comunidad donde casi todos usan el cubo como símbolo.',
       meta: [['Cliente', 'Desarrollador de Qubik Timer'], ['Entregables', 'Logotipo, isotipo, paleta y manual de identidad'], ['Sistema', 'Retícula isométrica de 30° y tres colores']],
-      focus: [12.6, 47.5, 3.2], 
       hero: ['qubik-01', 'Portada del manual de identidad de Qubik Timer'], heroWide: true,
       sections: [
         { type: 'text', label: 'Concepto', head: 'El gesto con el que empieza <mark>cada intento</mark>.', text: 'Un cubo, por sí solo, identifica a cualquier marca de speedcubing, y Qubik necesitaba hablar del tiempo. El isotipo pone dos manos sobre el cubo y un botón de inicio en su centro. Cualquier competidor reconoce esa posición antes de leer el nombre.' },
@@ -44,7 +43,6 @@ window.PORTAFOLIO = {
     minecode: {
       lead: 'Una marca de audífonos inalámbricos necesitaba un logotipo que comunicara sonido sin depender de un ícono aparte y que funcionara igual en un cartel que en el perfil de una red social.',
       meta: [['Entregables', 'Lettering, manual de marca, cartel y posts'], ['Proceso', 'Bocetos a lápiz y vectorización'], ['Versiones', 'Positivo, negativo y tamaño de ícono']],
-      focus: [47, 70, 2.6], 
       hero: ['minecode-06', 'Logotipo de Mine Code'], heroWide: true,
       sections: [
         { type: 'text', label: 'Concepto', head: 'La «O» es <mark>un auricular</mark>.', text: 'El nombre se lee y se escucha al mismo tiempo. El resto de las letras se extiende como una onda, y ese trazo se convierte en la caligrafía de la marca para escribir sus mensajes.' },
@@ -57,7 +55,6 @@ window.PORTAFOLIO = {
     cocolution: {
       lead: 'Una marca de aceite de coco natural, con un solo producto, necesitaba un nombre que bastara para reconocerla en el estante.',
       meta: [['Entregables', 'Imagotipo, retícula, variaciones y etiqueta'], ['Variaciones', 'Una para cada tipo de fondo'], ['Paleta', 'Tonos cálidos tomados del coco']],
-      focus: [31, 41, 2.6], 
       hero: ['cocolution-01', 'Imagotipo de Cocolution'], heroWide: true,
       sections: [
         { type: 'text', label: 'Concepto', head: 'El coco partido ocupa <mark>el lugar de las «O»</mark>.', text: 'Con un solo producto, el símbolo podía salir del propio nombre, y así el nombre funciona como logotipo completo. La paleta cálida refuerza el origen natural del aceite.' },
@@ -69,7 +66,6 @@ window.PORTAFOLIO = {
     nationals: {
       lead: 'La organización del campeonato nacional necesitaba una identidad propia de Pereira, capaz de sostener semanas de anuncios en redes y de llegar a pendones, kit y camiseta sin perder coherencia.',
       meta: [['Rol', 'Dirección de la identidad visual'], ['Entregables', 'Redes, impresos, pendones, kit y camiseta'], ['Sede', 'Coliseo Menor · Pereira']],
-      focus: [50, 51, 2], 
       hero: ['torneo-01', 'Afiche principal de Colombian Nationals 2025'],
       stats: [['150', 'Competidores inscritos'], ['15–17', 'De noviembre de 2025']],
       sections: [
@@ -83,7 +79,6 @@ window.PORTAFOLIO = {
     jinetes: {
       lead: 'Una marca de motocicletas premium llega a Colombia y presenta sus modelos en un evento por invitación. La campaña debía transmitir exclusividad desde el primer anuncio hasta la entrada.',
       meta: [['Entregables', 'Flyer, historia para Instagram e invitación'], ['Evento', 'El Primer Recorrido · Manizales'], ['Paleta', 'Negro carbono, acero y rojo']],
-      focus: [51, 24, 2.1], 
       hero: ['jinetes-flyer', 'Flyer del lanzamiento de Jinetes'],
       sections: [
         { type: 'text', label: 'Concepto', head: 'Toda la campaña cabe en <mark>una sola frase</mark>.', text: '«Domina cualquier terreno» guía cada pieza, y la paleta se limita a tres colores para que la marca se vea sobria y de alta gama. La invitación va numerada para que cada asistente sienta que tiene un lugar reservado.' },
@@ -94,7 +89,6 @@ window.PORTAFOLIO = {
     lusso: {
       lead: 'Zulher / Lusso fabrica colchones y muebles en Manizales. Necesitaba mostrar toda su línea a clientes que consultan y compran desde el celular.',
       meta: [['Rol', 'Diseño gráfico y diagramación'], ['Entregables', 'Catálogo digital y piezas para Instagram'], ['Formato', '1080 × 1920 px · 1080 × 1350 px']],
-      focus: [32, 36, 2.2, 'lusso-01'], 
       hero: ['catalogo-01', 'Portada del catálogo digital de Zulher / Lusso'],
       sections: [
         { type: 'text', label: 'Concepto', head: 'Una ficha que siempre está <mark>en el mismo lugar</mark>.', text: 'El catálogo se organizó por líneas de producto, en formato vertical. Medidas, colores y garantía aparecen siempre en la misma posición, así el cliente compara modelos sin buscar. Las piezas para Instagram parten de esa misma ficha.' },
@@ -107,7 +101,6 @@ window.PORTAFOLIO = {
     luna: {
       lead: 'Una heladería artesanal lanza tres sabores nuevos y necesitaba anunciarlos con una sola campaña en Instagram y en su sitio web.',
       meta: [['Entregables', 'Carrusel de tres posts y banner web'], ['Sabores', 'Lavanda, frutos rojos y pistacho'], ['Recorrido', 'Antojo, opciones e invitación a la tienda']],
-      focus: [26, 53, 2.3], 
       hero: ['luna-carrusel-1', 'Primer post del carrusel de Luna Gelato'],
       sections: [
         { type: 'text', label: 'Concepto', head: 'Un color para cada sabor, <mark>escrito a mano</mark>.', text: 'Los nombres van en una caligrafía manual que comunica un producto hecho en casa. El carrusel se lee en orden al deslizar y cierra con la invitación a visitar la tienda.' },
@@ -119,7 +112,6 @@ window.PORTAFOLIO = {
     rave: {
       lead: 'Una bebida energizante necesitaba presencia en la calle, con piezas que se entendieran en los pocos segundos que alguien dedica a mirar una valla.',
       meta: [['Entregables', 'Mupi y valla'], ['Mensajes', '«Una explosión de energía» y «Potencia tu día»'], ['Lectura', 'A distancia y en movimiento']],
-      focus: [51, 51, 2], 
       hero: ['rave-mupi', 'Mupi de Rave Energy: «Una explosión de energía»'], heroWide: true,
       sections: [
         { type: 'text', label: 'Concepto', head: 'El producto al centro <mark>y casi nada más</mark>.', text: 'Una valla se observa durante pocos segundos, así que el mensaje se redujo a una frase y el color se eligió para distinguirse a distancia, incluso desde un vehículo en movimiento.' },
