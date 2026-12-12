@@ -28,14 +28,17 @@
       let fx = -1e4, fy = 0, seen = false, inside = false;
       new IntersectionObserver(([e]) => { seen = e.isIntersecting; }).observe(foot);
       if (fine) { foot.addEventListener('pointermove', (e) => { fx = e.clientX; fy = e.clientY; inside = true; }); foot.addEventListener('pointerleave', () => { inside = false; }); }
+      // El centro de cada letra respecto a la firma: se mide una vez cada tanto, no letra por letra en cada cuadro
+      let rel = [], n = 0;
       G.ticker.add(() => {
         if (!seen) return;
         const t = performance.now() / 1000;
         // Sin cursor: una ola cruza la firma cada 7 s
         const wave = ((t % 7) / 4.2) * 1.4 - 0.2, sr = sign.getBoundingClientRect();
         const px = inside ? fx : sr.left + sr.width * wave, py = inside ? fy : sr.top + sr.height / 2, R = Math.max(220, sr.width * 0.16);
+        if (n++ % 30 === 0 || rel.length !== chs.length) rel = chs.map((el) => { const q = el.getBoundingClientRect(); return [q.left + q.width / 2 - sr.left, q.top + q.height / 2 - sr.top]; });
         chs.forEach((el, i) => {
-          const q = el.getBoundingClientRect(), d = Math.hypot(q.left + q.width / 2 - px, (q.top + q.height / 2 - py) * 0.6);
+          const d = Math.hypot(sr.left + rel[i][0] - px, (sr.top + rel[i][1] - py) * 0.6);
           const target = Math.max(0, 1 - d / R) ** 1.4, v = P[i] + (target - P[i]) * 0.12;
           if (Math.abs(v - P[i]) > 0.001 || (target === 0 && P[i] !== 0)) { P[i] = Math.abs(v) < 0.002 ? 0 : v; paint(i, P[i]); }
         });

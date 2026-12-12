@@ -215,15 +215,21 @@
     const rb = rel(nodes[1].querySelector('.node-link')), Yb = Math.min(H - 14, Math.max(rb.t + rb.h + 30 - rest(nodes[1]).y, C[1] + 46));
     // Cada punto: [x, y, amplitud de onda, nodo al que sigue (anclajes)]
     const P = (x, y, a = 0, n = null) => ({ x, y, a, n });
+    // Bajo «Redes y publicidad» el trazo gira hacia el contacto con una curva amplia (antes era una esquina de
+    // 34 px que, al terminar de entintarse, se veía cuadrada)
+    const rr = Math.max(24, Math.min(150, Yb - R[1] - 24, (C[0] - 200 - R[0]) * 0.5));
+    const hx = Math.max(R[0] + rr + 20, C[0] - 200), um = Math.hypot(60, 96), ux = 60 / um, uy = -96 / um, ul = Math.max(20, Math.min(80, (Yb - C[1]) / -uy));
     const cmds = [
       ['M', P(-10, M[1] - 80)],
       ['C', P(M[0] - 6, M[1] - 80, 1), P(M[0], M[1] - 46, 0.5, nodes[0]), P(M[0], M[1], 0, nodes[0]), 0],
       ['C', P(M[0], lerp(M[1], R[1], 0.33), 1.4, nodes[0]), P(R[0], lerp(M[1], R[1], 0.66), 1.4, nodes[1]), P(R[0], R[1], 0, nodes[1]), 1],
-      ['L', P(R[0], Yb - 34, 0, nodes[1])], ['Q', P(R[0], Yb), P(R[0] + 34, Yb)],
-      ['C', P(lerp(R[0] + 34, C[0] - 60, 0.33), Yb, 1.2), P(lerp(R[0] + 34, C[0] - 60, 0.66), Yb, 1.2), P(C[0] - 60, Yb)],
-      ['Q', P(C[0], Yb, 0.4, nodes[2]), P(C[0], C[1], 0, nodes[2]), 2],
-      ['C', P(C[0] + 60, C[1] - 96, 1.3, nodes[2]), P(So[0] - 180, So[1] + 56, 1.3, nodes[3]), P(So[0], So[1], 0, nodes[3]), 3],
-      ['C', P(So[0] - 46, So[1] - 180, 1.3, nodes[3]), P(E[0], E[1] + 180, 1.3, nodes[4]), P(E[0], E[1], 0, nodes[4]), 4],
+      ['L', P(R[0], Yb - rr, 0, nodes[1])], ['C', P(R[0], Yb - rr * 0.45), P(R[0] + rr * 0.45, Yb), P(R[0] + rr, Yb)],
+      ['C', P(lerp(R[0] + rr, hx, 0.33), Yb, 1.2), P(lerp(R[0] + rr, hx, 0.66), Yb, 1.2), P(hx, Yb)],
+      // Sube al contacto ya en la dirección con la que sale de él: pasa por el ancla sin quiebre
+      ['C', P(lerp(hx, C[0], 0.5), Yb, 0.4), P(C[0] - ux * ul, C[1] - uy * ul, 0.4, nodes[2]), P(C[0], C[1], 0, nodes[2]), 2],
+      // Entra a «Sobre mí» y sale de él en la misma dirección (hacia arriba): sin esquina en el ancla
+      ['C', P(C[0] + 60, C[1] - 96, 1.3, nodes[2]), P(So[0] - 40, So[1] + 100, 1.3, nodes[3]), P(So[0], So[1], 0, nodes[3]), 3],
+      ['C', P(So[0] + 56, So[1] - 140, 1.3, nodes[3]), P(E[0], E[1] + 180, 1.3, nodes[4]), P(E[0], E[1], 0, nodes[4]), 4],
       ['C', P(E[0], E[1] - 120, 1, nodes[4]), P(X, E[1] - 120, 1), P(X, E[1] + 24)], ['L', P(X, H + 2)],
     ];
     let i = 0; cmds.forEach((c) => c.forEach((q) => { if (q && typeof q === 'object') { q.ph = i * 1.93; q.dx = 0; q.dy = 0; i++; } }));
@@ -331,7 +337,6 @@
     // Dónde quedó el cursor al soltar el ancla j (en la punta de su manejador)
     const released = (j, F) => { const p = at(F[j]), o = dragOf(j); if (!o || !o.dir) return p; return { x: p.x + o.dir[0] * DRAG, y: p.y + o.dir[1] * DRAG }; };
     S.lights.forEach((el, i) => { el.style.stroke = color(order[i]); });
-    const N = 28;
     const render = () => {
       const F = fr();
       S.lights.forEach((el, i) => {
@@ -354,7 +359,9 @@
           const o = dragOf(j + 1);
           c = o && o.dir ? { x: B.x + o.dir[0] * DRAG * st.d, y: B.y + o.dir[1] * DRAG * st.d } : B;
         }
-        // El tramo: la cuerda hasta el cursor más la curvatura del trazo final, en la proporción w
+        // El tramo: la cuerda hasta el cursor más la curvatura del trazo final, en la proporción w.
+        // Un punto cada ~6 px de trazo: con pocos puntos las curvas largas se veían poligonales
+        const N = Math.min(240, Math.max(28, Math.round(((F[j + 1] - F[j]) * S.L) / 6)));
         let d = '';
         for (let s = 0; s <= N; s++) {
           const u = s / N, r = at(F[j] + (F[j + 1] - F[j]) * u);
@@ -438,27 +445,9 @@
     if (mode === 'desk') { wires = []; buildStroke(); return; }
     S = null; if (strokeLoop) { strokeLoop.kill(); strokeLoop = null; } board.querySelectorAll('.pen-cur').forEach((el) => el.remove());
     svg.textContent = '';
-    const defs = document.createElementNS(NS, 'defs'); svg.append(defs);
-    const mk = (tag, attrs) => { const el = document.createElementNS(NS, tag); Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v)); return el; };
-    wires = geometry().map(([n, d, sx, sy, ex, ey], i) => {
-      const mask = mk('mask', { id: 'wm' + i, maskUnits: 'userSpaceOnUse' });
-      const draw = mk('path', { d, class: 'draw', pathLength: 1 });
-      mask.append(draw); defs.append(mask);
-      const path = mk('path', { d, class: 'wire', mask: `url(#wm${i})` });
-      // Pulso: una señal del color de la idea viaja del mensaje central a la idea
-      const pulse = mk('path', { d, class: 'pulse', pathLength: 1 });
-      // Punto de anclaje con sus manejadores a mitad del hilo, como un trazo de pluma en Illustrator
-      const pen = mk('g', { class: 'pen' }), hl = mk('path', { class: 'handle' }), k1 = mk('circle', { r: 2.5, class: 'knob' }), k2 = mk('circle', { r: 2.5, class: 'knob' }), an = mk('rect', { width: 6, height: 6, class: 'anchor' });
-      pen.append(hl, k1, k2, an);
-      const d1 = mk('circle', { cx: sx, cy: sy, r: 3.5, class: 'dot' });
-      const d2 = mk('circle', { cx: ex, cy: ey, r: 3.5, class: 'dot' });
-      const c = getComputedStyle(n).getPropertyValue('--c').trim();
-      [path, pulse, pen, d1, d2].forEach((el) => el.style.setProperty('--c', c));
-      svg.append(path, pulse, pen, d1, d2);
-      const w = { node: n, path, draw, pulse, pen, hl, k1, k2, an, d1, d2, c, sx, sy, ex, ey, next: null };
-      placePen(w);
-      return w;
-    });
+    // Celular: el mapa no lleva hilos propios. Lo recorre el mismo trazo continuo del hilo de la página
+    // (buildThread), así una sola pluma dibuja todo el camino, del botón de arriba al de abajo, sin relevos ni saltos.
+    wires = []; return;
   }
   function placePen(w) {
     const L = w.path.getTotalLength(); if (!L) return;
@@ -505,7 +494,7 @@
     wires.forEach((w) => G.set(w.draw, { strokeDasharray: 'none' }));
     if (S) G.set(S.draw, { strokeDasharray: 'none' });
     root.classList.add('ready');
-    startPulses(wires, 1.2); startStroke(1.2);
+    startPulses(wires, 1.2); startStroke(1.2); T.live = true;
   }
   function intro(quick, delay = 0) {
     fitFans(); measure(); buildWires();
@@ -537,67 +526,14 @@
     } else if (desk()) {
       tl.add(() => startPulses(wires, 0.2), 1.9);
     } else {
+      // Cada idea aparece al entrar en pantalla; la pluma del hilo empieza cuando termina la portada
       G.set(nodes, { autoAlpha: 0 });
-      wires.forEach((w) => {
-        mobPen(w);
-        ScrollTrigger.create({ trigger: w.node, start: 'top 80%', once: true, onEnter: () => landNode(G.timeline(), w.node, 0) });
-      });
+      nodes.forEach((n) => ScrollTrigger.create({ trigger: n, start: 'top 85%', once: true, onEnter: () => landNode(G.timeline(), n, 0) }));
+      tl.add(() => { T.live = true; }, 1.2);
     }
   }
-  // Celular: cada hilo lo traza la pluma y el scroll la mueve, así quien baja es quien dibuja. Clic en el mensaje
-  // (o en la idea anterior), la banda elástica baja con el cursor, clic en la siguiente idea y arrastre hacia
-  // abajo: los manejadores se estiran y el hilo pasa de casi recto a su curva. Subir deshace el trazo.
+  // El cursor de la herramienta pluma (el mismo del trazo de escritorio)
   const PEN_SVG = '<svg viewBox="0 0 32 32"><path d="M3 29 8.6 14.6 17.4 5.8 26.2 14.6 17.4 23.4Z"/><path class="slit" d="M3 29 12.6 19.4"/><circle cx="13.6" cy="18.4" r="1.9"/></svg>';
-  // Una sola pluma para todo el camino del celular. Cada hilo se dibuja mientras la línea de lectura (60 % de la
-  // pantalla) baja de su inicio a su final, así los tramos van uno tras otro y nunca hay dos plumas a la vez.
-  // Entre un hilo y el siguiente la pluma espera sobre el último ancla; cuando empieza el hilo de la página,
-  // la pluma del hilo toma el relevo.
-  const MSZ = 36, MTP = [MSZ * 5 / 52, MSZ * 47 / 52];
-  let mcur = null, threadOn = false;
-  function drivePen() {
-    if (!mcur) return;
-    const act = wires.find((w) => w.st && w.st.p > 0.004 && w.st.p < 0.996);
-    let s = act && act.cs;
-    if (!act) { const done = [...wires].reverse().find((w) => w.st && w.st.p >= 0.996); if (done) s = { x: done.ex, y: done.ey, press: false, c: done.c }; }
-    if (!s || threadOn) { G.set(mcur, { autoAlpha: 0 }); return; }
-    mcur.style.setProperty('--ic', s.c);
-    G.set(mcur, { x: s.x - MTP[0], y: s.y - MTP[1], scale: s.press ? 0.86 : 1, transformOrigin: `${MTP[0]}px ${MTP[1]}px`, autoAlpha: 1 });
-  }
-  function mobPen(w) {
-    w.path.removeAttribute('mask');
-    if (!mcur || !mcur.isConnected) {
-      mcur = document.createElement('div'); mcur.className = 'pen-cur'; mcur.setAttribute('aria-hidden', 'true');
-      mcur.style.setProperty('--sz', MSZ + 'px'); mcur.innerHTML = PEN_SVG; board.append(mcur); G.set(mcur, { autoAlpha: 0 });
-    }
-    const st = { p: 0 }; let pulsed = false; w.st = st;
-    const ramp = (a, b) => Math.min(1, Math.max(0, (st.p - a) / (b - a)));
-    w.render = () => {
-      const { sx, sy, ex, ey } = w, k = (ey - sy) * 0.55, p = st.p;
-      const t = ramp(0.08, 0.55), d = ramp(0.6, 0.94), moving = p < 0.58;
-      const Ex = moving ? sx + (ex - sx) * t : ex, Ey = moving ? sy + (ey - sy) * t : ey;
-      const c1 = sy + k * (moving ? 0.6 * t : 0.6 + 0.4 * d), c2 = moving ? Ey : ey - k * d;
-      w.path.setAttribute('d', p < 0.07 ? `M${sx},${sy}` : `M${sx},${sy} C${sx},${c1.toFixed(1)} ${Ex.toFixed(1)},${c2.toFixed(1)} ${Ex.toFixed(1)},${Ey.toFixed(1)}`);
-      // Manejadores del ancla de llegada: crecen con el arrastre, el de salida bajo la punta del cursor
-      const h = Math.min(k, 46) * d;
-      w.hl.setAttribute('d', `M${ex},${(ey - h).toFixed(1)} L${ex},${(ey + h).toFixed(1)}`);
-      w.k1.setAttribute('cx', ex); w.k1.setAttribute('cy', ey - h); w.k2.setAttribute('cx', ex); w.k2.setAttribute('cy', ey + h);
-      w.an.setAttribute('x', ex - 3); w.an.setAttribute('y', ey - 3);
-      const handles = p > 0.6 && p < 0.985 ? 1 : 0;
-      [w.hl, w.k1, w.k2].forEach((el) => { el.style.opacity = handles; });
-      w.an.style.opacity = p > 0.56 && p < 0.995 ? 1 : 0;
-      w.pen.classList.toggle('sel', p > 0.56 && p < 0.985);
-      w.d1.style.opacity = p > 0.05 ? 1 : 0; w.d2.style.opacity = p >= 0.995 ? 1 : 0;
-      // El cursor: en la punta de la banda mientras baja, en la punta del manejador mientras arrastra
-      const cx = moving ? Ex : ex, cy = moving ? Ey : ey + h * (1 - ramp(0.94, 1)), press = (p > 0.04 && p < 0.09) || (p > 0.56 && p < 0.94);
-      w.cs = { x: cx, y: cy, press, c: w.c };
-      drivePen();
-      if (!pulsed && p >= 0.995) { pulsed = true; startPulses([w], 0.4); }
-    };
-    w.render();
-    // Recorrido: desde que el inicio del hilo cruza la línea de lectura hasta un poco después de su final
-    const at = (y) => board.getBoundingClientRect().top + scrollY + y - innerHeight * 0.6;
-    G.to(st, { p: 1, ease: 'none', onUpdate: w.render, scrollTrigger: { trigger: board, start: () => at(w.sy), end: () => at(w.ey + Math.max(70, (w.ey - w.sy) * 0.5)), scrub: 0.4, invalidateOnRefresh: true } });
-  }
   function landNode(tl, n, t) {
     const link = n.querySelector('.node-link');
     if (link) {
@@ -695,97 +631,177 @@
   }
 
   /* ================= El hilo ================= */
-  // Sale del avatar de «Sobre mí» en el mapa, baja por el margen de Sobre mí y Contacto y termina en el
-  // botón de WhatsApp. Su punta va siempre a la altura de la lectura (60 % de la pantalla): se dibuja con
-  // el scroll, como el trazo de la pluma. Por delante se ve su recorrido punteado, que invita a bajar.
+  // Una línea de pluma que baja con la lectura: su punta va siempre a la altura del 60 % de la pantalla y se
+  // dibuja con el scroll. Por delante se ve su recorrido punteado, que invita a bajar.
+  //   Escritorio: continúa el trazo del mapa, baja por el margen de Sobre mí y Contacto y termina en el botón.
+  //   Celular: es el camino entero. Sale del botón de arriba, zigzaguea por los huecos entre las ideas (cada idea
+  //   es un ancla: la pluma hace clic, arrastra sus manejadores y abre su abanico), pasa por Sobre mí y Contacto
+  //   y baja hasta el botón final. Una sola línea y una sola pluma, sin relevos: nada salta.
   // Referencia: «Svg follow scroll» (reuno-ui) en 21st.
   const mainEl = document.getElementById('contenido'), tsvg = document.getElementById('thread');
   const sobre = document.querySelector('.m-sobre'), sobreAv = sobre && sobre.querySelector('.av');
   const eyes = [document.querySelector('#sobre-mi .eyebrow'), document.querySelector('#contacto .eyebrow')];
   const endCta = document.querySelector('#contacto .actions .cta');
-  const T = { frac: reduce ? 1 : 0, L: 1, ys: [], stops: [] };
+  const T = { frac: reduce ? 1 : 0, L: 1, ys: [], A: [], live: reduce || desk(), passed: 0 };
+  const f1 = (v) => v.toFixed(1);
+  // De a hasta b (más abajo): baja por la columna de a, cruza en el hueco g con una S suave y baja por la de b.
+  // Las tangentes en cada unión son verticales, así la línea no tiene quiebres.
+  const hop = (a, b, g) => {
+    if (Math.abs(a.x - b.x) < 2) return ` L${f1(b.x)},${f1(b.y)}`;
+    g = Math.min(Math.max(g, a.y + 16), b.y - 16);
+    const r = Math.max(8, Math.min(90, g - a.y - 4, b.y - g - 4));
+    return ` L${f1(a.x)},${f1(g - r)} C${f1(a.x)},${f1(g)} ${f1(b.x)},${f1(g)} ${f1(b.x)},${f1(g + r)} L${f1(b.x)},${f1(b.y)}`;
+  };
   function buildThread() {
-    if (!tsvg || !sobreAv || !endCta || eyes.some((e) => !e)) return;
+    if (!tsvg || !endCta || eyes.some((e) => !e)) return;
+    const mob = !S;
     const mr = mainEl.getBoundingClientRect();
     const R = (el) => { const r = el.getBoundingClientRect(); return { l: r.left - mr.left, t: r.top - mr.top, r: r.right - mr.left, b: r.bottom - mr.top, w: r.width, h: r.height }; };
-    // En el celular sale de «Contacto», donde termina la cadena del mapa; en escritorio, del trazo del mapa
-    const cm = miniBy('contacto'), from = !S && cm ? cm : sobre, a = R(from.querySelector('.av') || sobreAv), o = off.get(from) || { x: 0, y: 0 }, bd = R(board);
-    // En escritorio sigue al trazo del mapa desde donde sale; en el celular, desde el avatar de «Sobre mí»
-    const S0 = S && S.exit ? [bd.l + S.exit[0], bd.t + S.exit[1]] : [a.l + a.w / 2 - o.x, a.b + 6 - o.y];
     const e1 = R(eyes[0]), e2 = R(eyes[1]), sec = R(document.getElementById('sobre-mi')), c = R(endCta);
     const X1 = Math.max(10, e1.l - 40), Y1 = e1.t + e1.h / 2, X2 = Math.max(10, e2.l - 40), Y2 = e2.t + e2.h / 2;
-    const Yc = c.t + c.h / 2, Xc = c.l - 10, k = (Y1 - S0[1]) * 0.55;
-    // En el celular baja al margen enseguida, para no cruzar la foto que viene debajo
-    const first = S ? `C${S0[0]},${S0[1] + k} ${X1},${Y1 - k} ${X1},${Y1}` : `C${S0[0]},${S0[1] + 50} ${X1},${S0[1] + 20} ${X1},${S0[1] + 100} L${X1},${Y1}`;
-    const d = `M${S0} ${first} L${X1},${sec.b - 60}`
-      + ` C${X1},${sec.b + 40} ${X2},${Y2 - 140} ${X2},${Y2} L${X2},${Yc - 24} Q${X2},${Yc} ${X2 + 24},${Yc} L${Xc},${Yc}`;
+    const Yc = c.t + c.h / 2, Xc = Math.max(X2, c.l - 10);
+    const A = []; // anclas: { x, y, c (color), node, mark (el trazo hasta ella) }
+    let d;
+    if (!mob) {
+      const bd = R(board), S0 = [bd.l + S.exit[0], bd.t + S.exit[1]], k = (Y1 - S0[1]) * 0.55;
+      d = `M${f1(S0[0])},${f1(S0[1])} C${f1(S0[0])},${f1(S0[1] + k)} ${f1(X1)},${f1(Y1 - k)} ${f1(X1)},${f1(Y1)}`;
+      A.push({ x: S0[0], y: S0[1], start: true, mark: '' });
+    } else {
+      // Sale junto al botón de WhatsApp de la portada (sin el desplazamiento de su entrada)
+      // (se descuentan su entrada y el desplazamiento del mensaje al bajar, para medir donde reposa)
+      const W = mainEl.clientWidth, cta = hub.querySelector('.cta'), cr = R(cta), hin = hub.querySelector('.hub-in');
+      const dy = (Number(G.getProperty(cta, 'y')) || 0) + (hin ? ((Number(G.getProperty(hin, 'yPercent')) || 0) / 100) * hin.offsetHeight : 0);
+      let p = { x: Math.min(W - 14, cr.r + 14), y: cr.t - dy + cr.h / 2 }, below = cr.b - dy;
+      d = `M${f1(p.x)},${f1(p.y)}`;
+      A.push({ x: p.x, y: p.y, start: true, mark: '' });
+      [...nodes].sort((n1, n2) => R(n1).t - R(n2).t).forEach((n) => {
+        const idea = n.matches('.node'), box = idea ? R(n.querySelector('.node-link')) : R(n), fan = idea && n.querySelector('.fan');
+        const top = fan ? Math.min(R(fan).t, box.t) : box.t;
+        // Cada idea tiene su columna libre al lado (las ideas se alternan a izquierda y derecha); en Sobre mí y
+        // Contacto, el ancla va a la izquierda del círculo
+        const q = idea ? { x: box.l > 50 ? box.l / 2 : (box.r + W) / 2, y: box.t + 7 } : { x: Math.max(8, box.l - 12), y: box.t + box.h / 2 };
+        d += hop(p, q, (below + top) / 2);
+        A.push({ x: q.x, y: q.y, c: getComputedStyle(n).getPropertyValue('--c').trim(), node: n, mark: d });
+        p = q; below = box.b;
+      });
+      d += hop(p, { x: X1, y: Y1 }, below + 34);
+    }
+    A.push({ x: X1, y: Y1, mark: d });
+    d += ` L${f1(X1)},${f1(sec.b - 60)} C${f1(X1)},${f1(sec.b + 40)} ${f1(X2)},${f1(Y2 - 140)} ${f1(X2)},${f1(Y2)}`;
+    A.push({ x: X2, y: Y2, mark: d });
+    // Llega al botón con un giro amplio (o derecho, si el botón está justo debajo)
+    const rc = Math.max(0, Math.min(70, Xc - X2, Yc - Y2 - 30));
+    d += rc > 6 ? ` L${f1(X2)},${f1(Yc - rc)} C${f1(X2)},${f1(Yc - rc * 0.45)} ${f1(X2 + rc * 0.45)},${f1(Yc)} ${f1(X2 + rc)},${f1(Yc)} L${f1(Xc)},${f1(Yc)}` : ` L${f1(X2)},${f1(Yc)}`;
+
     tsvg.setAttribute('width', mainEl.offsetWidth); tsvg.setAttribute('height', mainEl.offsetHeight);
-    tsvg.innerHTML = `<path class="ghost" d="${d}"/><path class="line" d="${d}" pathLength="1" stroke-dasharray="1 1"/>`
-      + `<circle class="anchor${S ? ' is-hidden' : ''}" cx="${S0[0]}" cy="${S0[1]}" r="4"/><rect class="anchor" x="${X1 - 5}" y="${Y1 - 5}" width="10" height="10"/>`
-      + `<rect class="anchor" x="${X2 - 5}" y="${Y2 - 5}" width="10" height="10"/><circle class="tip" r="5"/>`;
-    const line = tsvg.querySelector('.line');
-    T.line = line; T.tip = tsvg.querySelector('.tip'); T.anchors = [...tsvg.querySelectorAll('.anchor')];
-    T.L = line.getTotalLength();
-    // Altura de cada tramo, para saber cuánto hilo cabe hasta la línea de lectura
-    const N = 300; T.ys = []; let maxY = -Infinity;
-    for (let i = 0; i <= N; i++) { maxY = Math.max(maxY, line.getPointAtLength((T.L * i) / N).y); T.ys.push(maxY); }
-    const fracAt = (y) => { const i = T.ys.findIndex((v) => v >= y - 0.5); return i < 0 ? 1 : i / N; };
-    T.stops = [0, fracAt(Y1), fracAt(Y2)];
-    // Manejadores de cada ancla: la segunda pluma los estira al pasar por ella (clic y arrastre)
+    tsvg.innerHTML = `<path class="ghost" d="${d}"/><path class="line" d="${d}" pathLength="1" stroke-dasharray="1 1"/>`;
     const NSs = 'http://www.w3.org/2000/svg', mk = (tag, a) => { const e = document.createElementNS(NSs, tag); Object.entries(a).forEach(([k2, v]) => e.setAttribute(k2, v)); tsvg.append(e); return e; };
-    T.hs = T.stops.map((f, i) => {
-      if (!i) return null;
-      const p = line.getPointAtLength(T.L * f), q = line.getPointAtLength(Math.min(T.L, T.L * f + 4));
-      let dx = q.x - p.x, dy = q.y - p.y; const m = Math.hypot(dx, dy) || 1;
-      return { x: p.x, y: p.y, dx: dx / m, dy: dy / m, hl: mk('path', { class: 'handle' }), k1: mk('circle', { r: 3, class: 'knob' }), k2: mk('circle', { r: 3, class: 'knob' }) };
+    const line = tsvg.querySelector('.line'), probe = mk('path', { class: 'probe' });
+    T.line = line; T.L = line.getTotalLength() || 1;
+    A.forEach((a) => { probe.setAttribute('d', a.mark || `M${a.x},${a.y}`); a.f = a.mark ? probe.getTotalLength() / T.L : 0; });
+    probe.remove();
+    // Tinta: al cerrar el tramo que llega a una idea, ese tramo queda del color de la idea
+    A.forEach((a, i) => {
+      if (!i || !a.c) return;
+      a.ink = mk('path', { d, class: 'ink', pathLength: 1, 'stroke-dasharray': `0 ${A[i - 1].f.toFixed(5)} ${(a.f - A[i - 1].f).toFixed(5)} 2` });
+      a.ink.style.stroke = a.c;
     });
-    // La segunda pluma: continúa el trazo del mapa por el resto de la página, en la punta del hilo
+    // Anclas y sus manejadores: la pluma los estira al pasar por cada una (clic y arrastre)
+    A.forEach((a, i) => {
+      a.el = a.start ? mk('circle', { class: 'anchor' + (mob ? '' : ' is-hidden'), cx: f1(a.x), cy: f1(a.y), r: 4 })
+        : mk('rect', { class: 'anchor', x: f1(a.x - 5), y: f1(a.y - 5), width: 10, height: 10 });
+      if (a.c) a.el.style.setProperty('--c', a.c);
+      if (a.start) return;
+      const p = line.getPointAtLength(T.L * a.f), q = line.getPointAtLength(Math.min(T.L, T.L * a.f + 4));
+      let dx = q.x - p.x, dy = q.y - p.y; const m = Math.hypot(dx, dy) || 1;
+      Object.assign(a, { dx: dx / m, dy: dy / m, hl: mk('path', { class: 'handle' }), k1: mk('circle', { r: 3, class: 'knob' }), k2: mk('circle', { r: 3, class: 'knob' }) });
+      // se dibujan desde el punto exacto del trazo
+      a.x = p.x; a.y = p.y;
+    });
+    T.tip = mk('circle', { class: 'tip', r: 5 });
+    T.A = A;
+    // Hasta dónde baja el trazo en cada punto (máximo acumulado), muestreado cada ~3 px: con esto se sabe qué
+    // fracción del hilo cabe hasta la línea de lectura, interpolando entre muestras (sin escalones)
+    const N = Math.min(4000, Math.max(300, Math.ceil(T.L / 3))); T.ys = new Float32Array(N + 1); let maxY = -Infinity;
+    for (let i = 0; i <= N; i++) { maxY = Math.max(maxY, line.getPointAtLength((T.L * i) / N).y); T.ys[i] = maxY; }
+    // La pluma: la del trazo del mapa sigue en escritorio; en el celular es la única
     if (!T.pen && !reduce) {
       T.pen = document.createElement('div'); T.pen.className = 'pen-cur thread-pen'; T.pen.setAttribute('aria-hidden', 'true');
       T.pen.innerHTML = PEN_SVG + '<span class="tag">José Pablo</span>';
       mainEl.append(T.pen);
     }
-    if (T.pen) { const sz = desk() ? 52 : 34; T.pen.style.setProperty('--sz', sz + 'px'); T.tipOff = [sz * 5 / 52, sz * 47 / 52]; }
+    if (T.pen) {
+      const sz = desk() ? 52 : 34; T.pen.style.setProperty('--sz', sz + 'px'); T.tipOff = [sz * 5 / 52, sz * 47 / 52];
+      T.pen.style.transformOrigin = `${T.tipOff[0]}px ${T.tipOff[1]}px`;
+    }
+    T.passed = A.filter((a) => a.f <= T.frac).length;
     T.drawn = -1; paintThread();
+  }
+  function fracAt(y) {
+    const ys = T.ys, N = ys.length - 1;
+    if (!N || y <= ys[0]) return 0;
+    if (y >= ys[N]) return 1;
+    let lo = 0, hi = N;
+    while (hi - lo > 1) { const m = (lo + hi) >> 1; if (ys[m] >= y) hi = m; else lo = m; }
+    const a = ys[lo], b = ys[hi];
+    return (lo + (b > a ? (y - a) / (b - a) : 1)) / N;
+  }
+  // La pluma pasa por un ancla del mapa (celular): clic, la idea se enciende y abre su abanico un momento
+  function reachAnchor(a) {
+    if (!a.node) return;
+    a.el.classList.add('is-lit'); setTimeout(() => a.el.classList.remove('is-lit'), 900);
+    if (window.Atmos) { const m = mainEl.getBoundingClientRect(); Atmos.flare(m.left + a.x, m.top + a.y, a.c, 0.8); }
+    const fan = fanEls(a.node); if (!fan.length) return;
+    fan.forEach((el, k) => G.to(el, { ...fanHot[sl(el, k)], duration: 0.6, ease: 'expo.out', overwrite: 'auto' }));
+    G.delayedCall(1.2, () => fan.forEach((el, k) => G.to(el, { ...fanBase[sl(el, k)], scale: 1, duration: 0.9, ease: 'expo.out', overwrite: 'auto' })));
   }
   function paintThread() {
     if (!T.line) return;
-    const f = T.frac;
-    if (Math.abs(f - T.drawn) < 0.0004) return;
+    const f = T.frac, L = T.L;
+    if (Math.abs(f - T.drawn) * L < 0.25) return;
     T.drawn = f;
     T.line.style.strokeDashoffset = 1 - f;
-    const p = T.line.getPointAtLength(T.L * f);
-    T.tip.setAttribute('cx', p.x); T.tip.setAttribute('cy', p.y); T.tip.style.opacity = f > 0.002 && f < 0.999 ? 1 : 0;
-    T.anchors.forEach((el, i) => el.classList.toggle('is-on', f >= T.stops[i] - 0.001 && f > 0.002));
+    const p = T.line.getPointAtLength(L * f);
+    T.tip.setAttribute('cx', f1(p.x)); T.tip.setAttribute('cy', f1(p.y)); T.tip.style.opacity = f > 0.002 && f < 0.999 ? 1 : 0;
     endCta.classList.toggle('is-reached', f > 0.995); // el hilo llega al botón y lo enciende
-    // Al pasar por un ancla la pluma hace clic y arrastra: sus manejadores crecen siguiendo el trazo y quedan
-    // mientras esa ancla es la última puesta, como en el programa
-    let press = false;
-    (T.hs || []).forEach((h, i) => {
-      if (!h) return;
-      const next = T.stops[i + 1] ?? 1.01, on = f >= T.stops[i] && f < next;
-      const g = Math.min(1, Math.max(0, (f - T.stops[i]) / 0.014)), len = 28 * g;
+    // Al pasar por un ancla la pluma hace clic y arrastra: sus manejadores crecen 28 px siguiendo el trazo y
+    // quedan mientras esa ancla es la última puesta, como en el programa
+    let press = false, next = null;
+    T.A.forEach((a, i) => {
+      const reached = f >= a.f - 0.0005 && f > 0.002;
+      a.el.classList.toggle('is-on', reached);
+      if (a.ink) a.ink.classList.toggle('is-in', reached);
+      if (!next && !reached) next = a;
+      if (!a.hl) return;
+      const nf = T.A[i + 1] ? T.A[i + 1].f : 1.01, on = reached && f < nf;
+      const g = Math.min(1, Math.max(0, ((f - a.f) * L) / 40)), len = 28 * g;
       if (on && g < 1) press = true;
-      const ax = h.x - h.dx * len, ay = h.y - h.dy * len, bx = h.x + h.dx * len, by = h.y + h.dy * len;
-      h.hl.setAttribute('d', `M${ax.toFixed(1)},${ay.toFixed(1)} L${bx.toFixed(1)},${by.toFixed(1)}`);
-      h.k1.setAttribute('cx', ax); h.k1.setAttribute('cy', ay); h.k2.setAttribute('cx', bx); h.k2.setAttribute('cy', by);
-      [h.hl, h.k1, h.k2].forEach((el) => { el.style.opacity = on && g > 0.05 ? 1 : 0; });
+      const ax = a.x - a.dx * len, ay = a.y - a.dy * len, bx = a.x + a.dx * len, by = a.y + a.dy * len;
+      a.hl.setAttribute('d', `M${f1(ax)},${f1(ay)} L${f1(bx)},${f1(by)}`);
+      a.k1.setAttribute('cx', f1(ax)); a.k1.setAttribute('cy', f1(ay)); a.k2.setAttribute('cx', f1(bx)); a.k2.setAttribute('cy', f1(by));
+      const o = on && g > 0.05 ? 1 : 0; a.hl.style.opacity = o; a.k1.style.opacity = o; a.k2.style.opacity = o;
     });
+    // Anclas recién alcanzadas al bajar (al subir no se repite el gesto)
+    const passed = T.A.filter((a) => f >= a.f - 0.0005 && f > 0.002).length;
+    if (passed > T.passed) T.A.slice(T.passed, passed).forEach(reachAnchor);
+    T.passed = passed;
     if (T.pen) {
       if (f > 0.988 && f < 0.999) press = true; // y al final hace clic en el botón
-      T.pen.style.transform = `translate(${(p.x - T.tipOff[0]).toFixed(1)}px, ${(p.y - T.tipOff[1]).toFixed(1)}px) scale(${press ? 0.86 : 1})`;
-      T.pen.style.transformOrigin = `${T.tipOff[0]}px ${T.tipOff[1]}px`;
+      T.pen.style.transform = `translate(${f1(p.x - T.tipOff[0])}px, ${f1(p.y - T.tipOff[1])}px) scale(${press ? 0.86 : 1})`;
+      const ic = (next && next.c) || 'var(--accent)'; // del color de la idea hacia la que va
+      if (ic !== T.ic) { T.ic = ic; T.pen.style.setProperty('--ic', ic); }
       T.pen.classList.toggle('is-on', f > 0.004 && f < 0.999);
-      const on = f > 0.004; if (on !== threadOn) { threadOn = on; drivePen(); } // relevo con la pluma del mapa (celular)
     }
   }
-  if (!reduce) G.ticker.add(() => {
+  // La punta alcanza la línea de lectura con un suavizado que depende del tiempo, no de los cuadros: igual de
+  // fluido a 60 o a 120 Hz, y sin escalones porque la fracción se interpola entre muestras
+  if (!reduce) G.ticker.add((time, dt) => {
     if (!T.line || document.hidden) return;
-    const mr = mainEl.getBoundingClientRect(), y = innerHeight * 0.6 - mr.top;
-    const N = T.ys.length - 1, i = T.ys.findIndex((v) => v >= y);
-    const target = i < 0 ? 1 : Math.max(0, i / N);
-    T.frac += (target - T.frac) * 0.12;
-    if (Math.abs(target - T.frac) < 0.0005) T.frac = target;
+    const y = innerHeight * 0.6 - mainEl.getBoundingClientRect().top;
+    const target = T.live ? fracAt(y) : 0;
+    const k = 1 - Math.exp(-Math.min(dt, 64) / 110), cap = (2.4 * Math.min(dt, 64)) / T.L; // y nunca más de 2,4 px por ms: los cruces largos se ven como un trazo, no como un salto
+    T.frac += Math.max(-cap, Math.min(cap, (target - T.frac) * k));
+    if (Math.abs(target - T.frac) * T.L < 0.2) T.frac = target;
     paintThread();
   });
   document.fonts.ready.then(buildThread);

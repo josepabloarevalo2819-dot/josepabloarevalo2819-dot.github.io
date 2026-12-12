@@ -58,7 +58,10 @@
       glow(mx, my, 120, cur, 0.04 * cl);
     }
   }
-  function loop() { if (!document.hidden) draw(); requestAnimationFrame(loop); }
+  // En el celular la luz se redibuja a 30 cuadros por segundo: es difusa y lenta, no se nota, y deja libre la
+  // mitad del tiempo para que el scroll y la pluma vayan fluidos
+  let last = 0;
+  function loop(ts) { if (!document.hidden && (fine || ts - last > 31)) { last = ts; draw(); } requestAnimationFrame(loop); }
 
   window.Atmos = {
     init() {

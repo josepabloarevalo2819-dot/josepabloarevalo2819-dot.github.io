@@ -53,7 +53,8 @@
     root.querySelectorAll('[data-a="lines"]').forEach((el) => {
       // Mientras sube, cada letra pasa de trazo fino a su peso completo (eje wght, variable --w): la tinta llega con ella
       SplitText.create(el, { type: 'lines,words,chars', mask: 'lines', linesClass: 'mask-line', charsClass: 'tw', autoSplit: true,
-        onSplit: (s) => { Reveal.live(el, s.chars); return G.fromTo(s.chars, { yPercent: 118, rotation: 7, '--w': 240 }, { yPercent: 0, rotation: 0, '--w': 700, transformOrigin: '0% 100%', ease: 'power3.out',
+        // (en el celular sin el cambio de peso: rehacer el texto en cada cuadro del scroll lo frenaba)
+        onSplit: (s) => { Reveal.live(el, s.chars); return G.fromTo(s.chars, { yPercent: 118, rotation: 7, ...(desk ? { '--w': 240 } : {}) }, { yPercent: 0, rotation: 0, ...(desk ? { '--w': 700 } : {}), transformOrigin: '0% 100%', ease: 'power3.out',
           stagger: { amount: Math.min(0.9, s.chars.length * 0.025) }, scrollTrigger: ST(el, 'top 96%', 'top 62%') }); } });
     });
 
@@ -95,6 +96,12 @@
     const unveil = (p, clipFrom, from, trigger) => {
       const frame = p.querySelector('.frame') || p, img = frame.querySelector('img');
       const tl = G.timeline({ scrollTrigger: trigger });
+      // Celular: sin máscara (repintar la imagen en cada cuadro frena el scroll); sube, aparece y se aleja,
+      // todo en propiedades que mueve la tarjeta gráfica
+      if (!desk) {
+        return tl.fromTo(p, { opacity: 0, x: 0, xPercent: 0, rotation: 0, ...from, y: Math.min(60, from.y || 0) }, { opacity: 1, y: 0, ease: 'power2.out', duration: 1 }, 0)
+          .fromTo(img, { scale: 1.16 }, { scale: 1, ease: 'power2.out', duration: 1 }, 0);
+      }
       tl.fromTo(p, { opacity: 0, x: 0, y: 0, xPercent: 0, rotation: 0, ...from }, { opacity: 1, x: 0, y: 0, xPercent: 0, rotation: 0, ease: 'power2.out', duration: 1 }, 0)
         .fromTo(frame, { clipPath: clipFrom }, { clipPath: OPEN, ease: 'power3.inOut', duration: 0.94 }, 0)
         .fromTo(img, { scale: 1.32 }, { scale: 1, ease: 'power2.out', duration: 1 }, 0)
@@ -173,9 +180,10 @@
         ? { trigger: fig, start: 'center 54%', end: '+=70%', pin: true, scrub: 0.6, refreshPriority: 1 }
         : ST(fig, 'top 96%', 'center 55%');
       const tl = G.timeline({ scrollTrigger: trigger })
-        .fromTo(fig, { opacity: 0.2 }, { opacity: 1, ease: 'none', duration: 0.2 }, 0)
-        .fromTo(frame, { clipPath: 'inset(22% 30% 22% 30% round 18px)' }, { clipPath: OPEN, ease: 'power2.inOut', duration: 0.94 }, 0)
-        .set(frame, { clipPath: FREE }, 1);
+        .fromTo(fig, { opacity: 0.2 }, { opacity: 1, ease: 'none', duration: 0.2 }, 0);
+      // En el celular la ventana se abre con escala (la mueve la tarjeta gráfica), no con máscara
+      if (desk) tl.fromTo(frame, { clipPath: 'inset(22% 30% 22% 30% round 18px)' }, { clipPath: OPEN, ease: 'power2.inOut', duration: 0.94 }, 0).set(frame, { clipPath: FREE }, 1);
+      else tl.fromTo(frame, { scale: 0.62 }, { scale: 1, ease: 'power2.inOut', duration: 0.94 }, 0);
       if (wide) tl.fromTo(img, { scale: 1.5 }, { scale: 1, ease: 'power2.out', duration: 1 }, 0);
     });
 

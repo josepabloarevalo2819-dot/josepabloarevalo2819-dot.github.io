@@ -137,6 +137,9 @@ body::after { content: ""; position: fixed; inset: -60px; z-index: 40; pointer-e
   animation: grain 1.2s steps(5) infinite; }
 @keyframes grain { 0% { transform: translate(0, 0); } 20% { transform: translate(-22px, 14px); } 40% { transform: translate(18px, -26px); } 60% { transform: translate(-12px, -8px); } 80% { transform: translate(26px, 20px); } 100% { transform: translate(0, 0); } }
 @media (prefers-reduced-motion: reduce) { .foot-row .clock i, body::after { animation: none; } }
+/* Celular: la grana queda quieta y sin fusión. Una capa de pantalla completa que se mueve y se funde con lo de
+   abajo obliga a recomponer toda la página en cada cuadro del scroll, y eso es lo que lo hacía ir a saltos */
+@media (max-width: 1099px), (pointer: coarse) { body::after { animation: none; mix-blend-mode: normal; opacity: .035; } }
 /* Letras de los títulos (reveal.js): --w es su peso mientras entran (de trazo fino a completo) y --t, la cercanía
    del cursor: cerca de él la letra se aligera y toma el color de la página */
 .tw { font-variation-settings: 'wght' calc(var(--w, 700) - var(--t, 0) * 400); color: color-mix(in srgb, var(--accent) calc(var(--t, 0) * 100%), currentColor); }
