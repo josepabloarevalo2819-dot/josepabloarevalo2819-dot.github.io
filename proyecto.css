@@ -168,6 +168,10 @@ body.light .piece .frame { box-shadow: 0 40px 80px -40px rgba(14, 14, 20, .4); }
 .psel i:nth-child(1) { left: 0; top: 0; } .psel i:nth-child(2) { left: 50%; top: 0; } .psel i:nth-child(3) { left: 100%; top: 0; } .psel i:nth-child(4) { left: 100%; top: 50%; }
 .psel i:nth-child(5) { left: 100%; top: 100%; } .psel i:nth-child(6) { left: 50%; top: 100%; } .psel i:nth-child(7) { left: 0; top: 100%; } .psel i:nth-child(8) { left: 0; top: 50%; }
 .zoom .pen-cur { z-index: 5; }
+/* Celular: capa fija para la flecha y el recuadro (las filas deslizables los recortaban) */
+.pwork { position: fixed; inset: 0; z-index: 15; overflow: hidden; pointer-events: none; contain: strict; }
+.pwork .psel { will-change: transform; }
+.pwork .pen-cur .tag { left: auto; right: calc(100% - var(--sz) * .2); border-radius: 10px 3px 10px 10px; } /* la etiqueta a la izquierda: a la derecha se salía de la pantalla */
 /* Portada por capas (intro.js): encima de la imagen original, del mismo tamaño; se retira al terminar */
 .frame .lay { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; opacity: 0; }
 .frame .lay.on { opacity: 1; }

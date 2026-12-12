@@ -692,6 +692,7 @@
     // Llega al botón con un giro amplio (o derecho, si el botón está justo debajo)
     const rc = Math.max(0, Math.min(70, Xc - X2, Yc - Y2 - 30));
     d += rc > 6 ? ` L${f1(X2)},${f1(Yc - rc)} C${f1(X2)},${f1(Yc - rc * 0.45)} ${f1(X2 + rc * 0.45)},${f1(Yc)} ${f1(X2 + rc)},${f1(Yc)} L${f1(Xc)},${f1(Yc)}` : ` L${f1(X2)},${f1(Yc)}`;
+    if (mob) A.push({ x: rc > 6 ? Xc : X2, y: Yc, end: true, mark: d }); // en el celular el último clic es en el botón
 
     tsvg.setAttribute('width', mainEl.offsetWidth); tsvg.setAttribute('height', mainEl.offsetHeight);
     tsvg.innerHTML = `<path class="ghost" d="${d}"/><path class="line" d="${d}" pathLength="1" stroke-dasharray="1 1"/>`;
@@ -706,14 +707,25 @@
       a.ink = mk('path', { d, class: 'ink', pathLength: 1, 'stroke-dasharray': `0 ${A[i - 1].f.toFixed(5)} ${(a.f - A[i - 1].f).toFixed(5)} 2` });
       a.ink.style.stroke = a.c;
     });
+    // Celular: en los tramos largos se ponen anclas intermedias (unos 400 px entre clics), como cuando se traza
+    // a mano con la pluma: así cada gesto cabe en la pantalla y se ve completo
+    if (mob && !reduce) {
+      for (let i = 0; i < A.length - 1; i++) {
+        const len = (A[i + 1].f - A[i].f) * T.L; if (len < 470) continue;
+        const k = Math.ceil(len / 400) - 1, f0 = A[i].f, f2 = A[i + 1].f;
+        const add = Array.from({ length: k }, (_, m) => { const f = f0 + ((f2 - f0) * (m + 1)) / (k + 1), pt = line.getPointAtLength(T.L * f); return { x: pt.x, y: pt.y, f, mid: true }; });
+        A.splice(i + 1, 0, ...add); i += k;
+      }
+      T.band = mk('path', { class: 'band' }); // la banda elástica: el tramo que sigue a la pluma antes del clic
+    }
     // Anclas y sus manejadores: la pluma los estira al pasar por cada una (clic y arrastre)
     A.forEach((a, i) => {
       a.el = a.start ? mk('circle', { class: 'anchor' + (mob ? '' : ' is-hidden'), cx: f1(a.x), cy: f1(a.y), r: 4 })
         : mk('rect', { class: 'anchor', x: f1(a.x - 5), y: f1(a.y - 5), width: 10, height: 10 });
       if (a.c) a.el.style.setProperty('--c', a.c);
       if (a.start) return;
-      const p = line.getPointAtLength(T.L * a.f), q = line.getPointAtLength(Math.min(T.L, T.L * a.f + 4));
-      let dx = q.x - p.x, dy = q.y - p.y; const m = Math.hypot(dx, dy) || 1;
+      const back = a.f > 0.999, p = line.getPointAtLength(T.L * a.f), q = line.getPointAtLength(back ? Math.max(0, T.L * a.f - 4) : Math.min(T.L, T.L * a.f + 4));
+      let dx = back ? p.x - q.x : q.x - p.x, dy = back ? p.y - q.y : q.y - p.y; const m = Math.hypot(dx, dy) || 1;
       Object.assign(a, { dx: dx / m, dy: dy / m, hl: mk('path', { class: 'handle' }), k1: mk('circle', { r: 3, class: 'knob' }), k2: mk('circle', { r: 3, class: 'knob' }) });
       // se dibujan desde el punto exacto del trazo
       a.x = p.x; a.y = p.y;
@@ -734,8 +746,106 @@
       const sz = desk() ? 52 : 34; T.pen.style.setProperty('--sz', sz + 'px'); T.tipOff = [sz * 5 / 52, sz * 47 / 52];
       T.pen.style.transformOrigin = `${T.tipOff[0]}px ${T.tipOff[1]}px`;
     }
-    T.passed = A.filter((a) => a.f <= T.frac).length;
-    T.drawn = -1; paintThread();
+    T.mob = mob && !reduce;
+    if (T.mob) mobSync();
+    else { T.passed = A.filter((a) => a.f <= T.frac).length; T.drawn = -1; paintThread(); }
+  }
+
+  /* ---------- Celular: la pluma trabaja como en el programa ----------
+     No se arrastra con el scroll: cuando la siguiente ancla entra en la pantalla, la pluma hace el gesto completo
+     y a su ritmo. Se mueve hasta el punto con la banda elástica detrás (el tramo se curva siguiendo a la pluma),
+     hace clic, arrastra hacia afuera sacando los manejadores (el tramo toma su curva final) y suelta. Si bajas
+     rápido, acelera un poco y los tramos que ya quedaron atrás se cierran de una vez. Al subir no se deshace. */
+  const TG = { done: 0, busy: false, tl: null, px: 0, py: 0, s: 1, goal: 0 };
+  const HANDLE = 26;
+  function penAt(x, y, s = TG.s) { TG.px = x; TG.py = y; TG.s = s; if (!T.pen) return; T.pen.style.transform = `translate(${f1(x - T.tipOff[0])}px, ${f1(y - T.tipOff[1])}px) scale(${s})`; T.tip.setAttribute('cx', f1(x)); T.tip.setAttribute('cy', f1(y)); }
+  function handlesOf(a, len, o) {
+    if (!a || !a.hl) return;
+    const ax = a.x - a.dx * len, ay = a.y - a.dy * len, bx = a.x + a.dx * len, by = a.y + a.dy * len;
+    a.hl.setAttribute('d', `M${f1(ax)},${f1(ay)} L${f1(bx)},${f1(by)}`);
+    a.k1.setAttribute('cx', f1(ax)); a.k1.setAttribute('cy', f1(ay)); a.k2.setAttribute('cx', f1(bx)); a.k2.setAttribute('cy', f1(by));
+    a.hl.style.opacity = o; a.k1.style.opacity = o; a.k2.style.opacity = o;
+  }
+  function lineTo(f) { T.frac = f; T.line.style.strokeDashoffset = 1 - f; }
+  // Suelta el ancla i: el trazo llega hasta ella, toma su color y la idea responde
+  function commit(i, live) {
+    const a = T.A[i]; if (!a) return;
+    lineTo(a.f); a.el.classList.add('is-on'); if (a.ink) a.ink.classList.add('is-in');
+    if (a.end) endCta.classList.add('is-reached');
+    if (live) reachAnchor(a);
+  }
+  // Rehace el estado tras medir de nuevo (girar el celular, cargar fuentes): lo ya trazado queda trazado
+  function mobSync() {
+    if (TG.tl) { TG.tl.kill(); TG.tl = null; }
+    TG.busy = false; TG.done = Math.min(TG.done, T.A.length - 1);
+    T.A.forEach((a, i) => { if (i <= TG.done) commit(i, false); handlesOf(a, HANDLE, i === TG.done && i > 0 ? 1 : 0); });
+    T.band.style.opacity = 0; T.tip.style.opacity = 0;
+    const a = T.A[TG.done]; penAt(a.x + (a.dx || 0) * (TG.done ? HANDLE : 0), a.y + (a.dy || 0) * (TG.done ? HANDLE : 0), 1);
+  }
+  // Puntos del tramo real entre dos anclas (para dibujar la banda elástica)
+  function segPts(a, b) {
+    const len = (b.f - a.f) * T.L, n = Math.max(12, Math.min(90, Math.round(len / 6)));
+    return Array.from({ length: n + 1 }, (_, i) => { const p = T.line.getPointAtLength(T.L * (a.f + ((b.f - a.f) * i) / n)); return [p.x, p.y]; });
+  }
+  // Banda: entre la cuerda (de a a la pluma) y el tramo real (corrido para terminar en la pluma), según w
+  function band(pts, a, b, tx, ty, w) {
+    const n = pts.length - 1, ox = tx - b.x, oy = ty - b.y;
+    let s = '';
+    for (let i = 0; i <= n; i++) {
+      const t = i / n, cx = a.x + (tx - a.x) * t, cy = a.y + (ty - a.y) * t, rx = pts[i][0] + ox * t, ry = pts[i][1] + oy * t;
+      s += (i ? 'L' : 'M') + f1(cx + (rx - cx) * w) + ',' + f1(cy + (ry - cy) * w);
+    }
+    T.band.setAttribute('d', s);
+  }
+  function gesture(j) {
+    const a = T.A[j], b = T.A[j + 1], pts = segPts(a, b);
+    TG.busy = true;
+    T.band.style.stroke = b.c || ''; // la banda va del color de la idea a la que llega
+    if (T.pen) T.pen.style.setProperty('--ic', b.c || 'var(--accent)');
+    const sx = TG.px, sy = TG.py, dist = Math.hypot(b.x - sx, b.y - sy) || 1;
+    // la mano no va en línea recta: un arco leve hacia afuera
+    const side = j % 2 ? 1 : -1, cx = (sx + b.x) / 2 + (-(b.y - sy) / dist) * dist * 0.12 * side, cy = (sy + b.y) / 2 + ((b.x - sx) / dist) * dist * 0.12 * side;
+    const st = { t: 0, w: 0.45, h: 0, s: 1 };
+    const move = () => {
+      const u = st.t, v = 1 - u, x = v * v * sx + 2 * v * u * cx + u * u * b.x, y = v * v * sy + 2 * v * u * cy + u * u * b.y;
+      penAt(x, y, 1); band(pts, a, b, x, y, st.w * Math.min(1, u * 1.6));
+    };
+    const drag = () => {
+      const len = HANDLE * st.h;
+      handlesOf(b, len, 1); band(pts, a, b, b.x, b.y, st.w);
+      penAt(b.x + b.dx * len, b.y + b.dy * len, st.s); // arrastra hacia afuera: la pluma termina en el manejador
+    };
+    const dur = Math.min(1.3, Math.max(0.6, dist / 380));
+    TG.tl = G.timeline({ onComplete: () => { TG.tl = null; TG.busy = false; TG.done = j + 1; } })
+      .add(() => { T.band.style.opacity = 1; })
+      .to(st, { t: 1, duration: dur, ease: 'power2.inOut', onUpdate: move })
+      // clic: la pluma se hunde y el ancla anterior deja de estar seleccionada
+      .to(st, { s: 0.82, duration: 0.11, ease: 'power2.in', onUpdate: () => penAt(b.x, b.y, st.s) })
+      .add(() => { handlesOf(a, HANDLE, 0); b.el.classList.add('is-on'); })
+      // arrastre: salen los manejadores y el tramo toma su curva
+      .to(st, { h: 1, w: 1, duration: 0.55, ease: 'power2.out', onUpdate: drag })
+      // suelta
+      .to(st, { s: 1, duration: 0.18, ease: 'power2.out', onUpdate: () => penAt(TG.px, TG.py, st.s) })
+      .add(() => { T.band.style.opacity = 0; commit(j + 1, true); }, '<')
+      .to({}, { duration: 0.22 });
+    TG.tl.timeScale(TG.speed || 1);
+  }
+  // Cuántas anclas ya deberían estar puestas: las que están por encima del 74 % de la pantalla
+  function mobGoal() {
+    const top = mainEl.getBoundingClientRect().top, lim = innerHeight * 0.74;
+    let g = TG.done; while (g + 1 < T.A.length && T.A[g + 1].y + top < lim) g++;
+    return g;
+  }
+  function mobTick() {
+    if (!T.live) return;
+    if (T.pen && !T.pen.classList.contains('is-on')) T.pen.classList.add('is-on');
+    const goal = mobGoal(), pend = goal - TG.done;
+    // con trabajo acumulado acelera un poco, nunca como un salto
+    TG.speed = pend > 1 ? Math.min(2.2, 1 + (pend - 1) * 0.45) : 1;
+    if (TG.tl) { if (Math.abs(TG.tl.timeScale() - TG.speed) > 0.01) TG.tl.timeScale(TG.speed); return; }
+    if (TG.busy || pend <= 0) return;
+    if (pend > 3) { handlesOf(T.A[TG.done], HANDLE, 0); for (let i = TG.done + 1; i < goal; i++) { commit(i, false); handlesOf(T.A[i], HANDLE, 0); } TG.done = goal - 1; }
+    gesture(TG.done);
   }
   function fracAt(y) {
     const ys = T.ys, N = ys.length - 1;
@@ -797,6 +907,7 @@
   // fluido a 60 o a 120 Hz, y sin escalones porque la fracción se interpola entre muestras
   if (!reduce) G.ticker.add((time, dt) => {
     if (!T.line || document.hidden) return;
+    if (T.mob) { mobTick(); return; }
     const y = innerHeight * 0.6 - mainEl.getBoundingClientRect().top;
     const target = T.live ? fracAt(y) : 0;
     const k = 1 - Math.exp(-Math.min(dt, 64) / 110), cap = (2.4 * Math.min(dt, 64)) / T.L; // y nunca más de 2,4 px por ms: los cruces largos se ven como un trazo, no como un salto
@@ -820,13 +931,19 @@
       ['luna', 'luna-carrusel-3', 66, 22, 230, 1.5, 6], ['rave', 'rave-valla-01', 28, 44, 116, 0.9, 2],
       ['minecode', 'minecode-pieza-1', 4, 62, 150, 0.6, -3], ['jinetes', 'jinetes-historia', 74, 62, 190, 1.1, -4],
       ['lusso', 'catalogo-31', 44, 70, 170, 0.7, 4],
-    ] : [
-      ['nationals', 'torneo-03', 0, 10, 168, 1, -6], ['luna', 'luna-carrusel-3', 26, 0, 180, 1.3, 3],
-      ['rave', 'rave-valla-01', 46, 46, 72, 0.8, -2], ['jinetes', 'jinetes-historia', 76, 2, 176, 1.1, 5],
-    ];
-    float.innerHTML = F.map(([k, f, x, y, h, dz, r]) => {
+    ] : (() => {
+      // Celular: tres piezas enteras en abanico, medidas para que quepan en el ancho (antes se salían por los lados)
+      const M = [['nationals', 'torneo-03', 14, 1, -5], ['luna', 'luna-carrusel-3', 0, 1.3, 2], ['jinetes', 'jinetes-historia', 10, 1.1, 5]];
+      const cw = Math.max(260, float.clientWidth - 8), lap = 22, ws = (h) => M.map(([, f]) => { const [mw, mh] = window.MEDIDAS[f] || [800, 1000]; return h * mw / mh; });
+      let h = 178, w = ws(h), tot = w.reduce((a, b) => a + b, 0) - lap * 2;
+      if (tot > cw) { h = Math.floor(h * (cw + lap * 2) / (tot + lap * 2)); w = ws(h); tot = w.reduce((a, b) => a + b, 0) - lap * 2; }
+      float.style.height = (h + 26) + 'px';
+      let x = Math.max(0, (cw - tot) / 2);
+      return M.map(([k, f, y, dz, r], i) => { const o = [k, f, (x / float.clientWidth) * 100, 0, h, dz, r, y]; x += w[i] - lap; return o; });
+    })();
+    float.innerHTML = F.map(([k, f, x, y, h, dz, r, ypx]) => {
       const [mw, mh] = window.MEDIDAS[f] || [800, 1000];
-      return `<a href="${projectUrl(k)}" data-project="${k}" aria-label="Ver proyecto ${P[k].name}" data-z="${dz}" style="left:${x}%;top:${y}%;height:${h}px;width:${Math.round(h * mw / mh)}px;z-index:${Math.round(dz * 10)};rotate:${r}deg">`
+      return `<a href="${projectUrl(k)}" data-project="${k}" aria-label="Ver proyecto ${P[k].name}" data-z="${dz}" style="left:${x}%;top:${ypx != null ? ypx + 'px' : y + '%'};height:${h}px;width:${Math.round(h * mw / mh)}px;z-index:${Math.round(dz * 10)};rotate:${r}deg">`
         + `<img src="${IMG}${f}-800.jpg" width="${mw}" height="${mh}" alt="" loading="lazy" decoding="async"></a>`;
     }).join('');
     const pcs = [...float.querySelectorAll('a')];

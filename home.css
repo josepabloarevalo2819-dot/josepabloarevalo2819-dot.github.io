@@ -178,6 +178,7 @@ main { position: relative; }
 /* Tinta: el tramo que llega a una idea se seca del color de esa idea */
 #thread .ink { fill: none; stroke-width: 1.8; stroke-linecap: round; opacity: 0; transition: opacity .6s; }
 #thread .ink.is-in { opacity: 1; }
+#thread .band { fill: none; stroke: var(--accent); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
 #thread .handle { fill: none; stroke: rgba(239,239,236,.55); stroke-width: 1; }
 #thread .knob { fill: var(--ink); stroke: rgba(239,239,236,.8); stroke-width: 1.2; }
 /* La segunda pluma, en la punta del hilo: continúa el trazo del mapa por la página */
@@ -248,8 +249,8 @@ main { position: relative; }
   .node h2 { font-size: 34px; }
   .fan { --fh: 152px; --fw: 132px; }
   .fan a + a { margin-left: -44px; }
-  .n-marca .fan, .n-contenido .fan { left: auto; right: -8px; top: auto; bottom: calc(100% + 24px); }
-  .n-eventos .fan { right: auto; left: -8px; top: auto; bottom: calc(100% + 24px); flex-direction: row; }
+  .n-marca .fan, .n-contenido .fan { left: auto; right: 0; top: auto; bottom: calc(100% + 24px); }
+  .n-eventos .fan { right: auto; left: 0; top: auto; bottom: calc(100% + 24px); flex-direction: row; }
   .n-eventos .fan a + a { margin-right: 0; margin-left: -44px; }
   .n-eventos .fan.is-two a + a { margin-left: -12px; }
   .minis { display: grid; gap: 40px; margin-top: 96px; }
@@ -272,6 +273,8 @@ main { position: relative; }
   .section { padding: 96px 20px; }
   .about .wrap { grid-template-columns: 1fr; gap: 40px; }
   .about .pic { max-width: 330px; margin-left: 24px; } /* deja el margen izquierdo libre para el hilo */
+  .about .photo { aspect-ratio: 5 / 4; } /* la foto es horizontal: en el celular se ve casi entera */
+  .about .photo img { height: 110%; }
   .contact h2 { max-width: none; }
   .float { position: relative; top: auto; right: auto; width: auto; height: 200px; margin: -24px 0 72px 16px; }
   .facts, .channels { grid-template-columns: 1fr; }

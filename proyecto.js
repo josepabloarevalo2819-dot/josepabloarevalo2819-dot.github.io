@@ -236,12 +236,48 @@
   const SEL_SVG = '<svg viewBox="0 0 32 32"><path d="M5 3v22.4l5.6-5.3 4.1 8.9 4.1-1.9-4.1-8.8h7.9Z"/></svg><span class="tag">José Pablo</span>';
   function penWork() {
     const small = innerWidth < 700, SZ = small ? 40 : 52, TIP = [SZ * 5 / 32, SZ * 3 / 32];
+    // En el celular las piezas viven en filas que se deslizan de lado (recortan lo que sale de ellas) y la portada
+    // ocupa todo el ancho: la flecha y el recuadro van en una capa fija sobre la pantalla que sigue a la pieza.
+    const mob = innerWidth < 1100;
+    let layer = null;
+    if (mob) { layer = document.createElement('div'); layer.className = 'pwork'; layer.setAttribute('aria-hidden', 'true'); document.body.append(layer); }
     const select = (zoom, startAt) => {
       const fr = zoom.querySelector('.frame'); if (!fr) return;
       const cur = document.createElement('div'); cur.className = 'pen-cur is-arrow'; cur.setAttribute('aria-hidden', 'true'); cur.style.setProperty('--sz', SZ + 'px'); cur.innerHTML = SEL_SVG;
       const box = document.createElement('span'); box.className = 'psel'; box.setAttribute('aria-hidden', 'true'); box.innerHTML = '<i></i>'.repeat(8);
-      zoom.append(box, cur);
       const hs = [...box.children], m = { x: 0, y: 0 };
+      if (mob) {
+        const pbg = getComputedStyle(zoom).getPropertyValue('--pbg').trim(); if (pbg) box.style.setProperty('--pbg', pbg);
+        cur.style.transformOrigin = `${TIP[0]}px ${TIP[1]}px`;
+        layer.append(box, cur);
+        return () => {
+          // Medidas sobre la pantalla: el recuadro no pasa de los bordes (la portada va de lado a lado)
+          const r0 = fr.getBoundingClientRect(), dx = Math.max(6, r0.left - 8) - r0.left, w = Math.min(innerWidth - 6, r0.right + 8) - Math.max(6, r0.left - 8), h = r0.height + 16;
+          const o = { x: 0, y: 0 };
+          const follow = () => { const r = fr.getBoundingClientRect(); o.x = r.left + dx; o.y = r.top - 8; box.style.transform = `translate3d(${o.x}px,${o.y}px,0)`; put(m.x, m.y); };
+          const put = (x, y) => { cur.style.transform = `translate3d(${o.x + x - TIP[0]}px,${o.y + y - TIP[1]}px,0) scale(${cur._s || 1})`; };
+          const clip = () => box.style.clipPath = `inset(0px ${Math.max(0, w - m.x - 10)}px ${Math.max(0, h - m.y - 10)}px 0px)`;
+          G.set(box, { left: 0, top: 0, width: w, height: h, autoAlpha: 1, clipPath: 'inset(0% 100% 100% 0%)' }); G.set(hs, { autoAlpha: 0, scale: 0.4 });
+          const press = { s: 1 };
+          const sq = () => { cur._s = press.s; put(m.x, m.y); };
+          m.x = w * 0.7; m.y = h + 90; G.ticker.add(follow); follow();
+          G.timeline({ delay: startAt, onComplete: () => G.ticker.remove(follow) })
+            .set(cur, { autoAlpha: 1 })
+            // Sube hasta la esquina de la pieza: un arco suave, sin salir de la pantalla
+            .to(m, { x: 0, y: 0, duration: 1.05, ease: 'power3.inOut' })
+            .to(press, { s: 0.84, duration: 0.12, ease: 'power2.in', onUpdate: sq })
+            // Arrastra la selección hasta la esquina opuesta
+            .to(m, { x: w, y: h, duration: 1.1, ease: 'power2.inOut', onUpdate: clip }, '>-0.02')
+            .to(press, { s: 1, duration: 0.22, ease: 'power2.out', onUpdate: sq })
+            .add(() => { box.style.clipPath = 'none'; box.classList.add('is-live'); }, '<')
+            .to(hs, { autoAlpha: 1, scale: 1, duration: 0.3, ease: 'back.out(1.7)', stagger: 0.035 }, '<')
+            .fromTo(fr, { scale: 1 }, { scale: 1.02, duration: 0.25, ease: 'power2.out', yoyo: true, repeat: 1 }, '<')
+            .to(m, { x: w - 70, y: h + 110, duration: 0.7, ease: 'power2.in' }, '+=0.45')
+            .to(cur, { autoAlpha: 0, duration: 0.25 }, '-=0.25')
+            .to(box, { autoAlpha: 0, duration: 0.6, ease: 'power1.out', onComplete: () => box.classList.remove('is-live') }, '+=1.6');
+        };
+      }
+      zoom.append(box, cur);
       const run = () => {
         const x0 = fr.offsetLeft - 8, y0 = fr.offsetTop - 8, w = fr.offsetWidth + 16, h = fr.offsetHeight + 16;
         G.set(box, { left: x0, top: y0, width: w, height: h, autoAlpha: 1, clipPath: 'inset(0% 100% 100% 0%)' }); G.set(hs, { autoAlpha: 0, scale: 0.4 });
@@ -273,7 +309,10 @@
     main.querySelectorAll('.block').forEach((sec) => {
       const z = sec.querySelector('.zoom'); if (!z) return;
       const r = select(z, 0.15); if (!r) return;
-      ScrollTrigger.create({ trigger: z, start: sec.querySelector('[data-reel]') ? 'top 70%' : 'top 62%', once: true, onEnter: r });
+      // En el celular espera a que la pieza esté casi entera a la vista: así se ve el gesto completo
+      const fz = z.querySelector('.frame');
+      const st = mob ? () => (fz.offsetHeight < innerHeight * 0.72 ? 'center 52%' : 'top 14%') : (sec.querySelector('[data-reel]') ? 'top 70%' : 'top 62%');
+      ScrollTrigger.create({ trigger: z, start: st, once: true, onEnter: r });
     });
     // Textos: la frase clave se selecciona (fondo del color del proyecto) de izquierda a derecha al leerla
     main.querySelectorAll('.reto mark, .deck mark').forEach((mk) => {
@@ -317,7 +356,9 @@
           shown(() => it.play());
         });
       });
-      G.to('.hero-piece', { yPercent: 8, ease: 'none', scrollTrigger: { trigger: '.pc-hero', start: 'top top', end: 'bottom top', scrub: 0.6 } });
+      // Profundidad al salir de la portada: solo en escritorio (en el celular la pieza y el texto van uno debajo
+      // del otro y el desfase los montaba)
+      if (innerWidth >= 1100) G.to('.hero-piece', { yPercent: 8, ease: 'none', scrollTrigger: { trigger: '.pc-hero', start: 'top top', end: 'bottom top', scrub: 0.6 } });
       // La pieza principal se inclina hacia el cursor
       const hero = main.querySelector('.pc-hero');
       if (matchMedia('(pointer: fine)').matches) {
@@ -327,7 +368,7 @@
       }
     }
     // Al salir de la portada, el texto sube un poco más lento que la página y se atenúa (misma sensación de profundidad que la pieza)
-    G.to(main.querySelector('.pc-text'), { yPercent: -18, opacity: 0.35, ease: 'none', scrollTrigger: { trigger: '.pc-hero', start: 'top top', end: 'bottom top', scrub: 0.5 } });
+    if (innerWidth >= 1100) G.to(main.querySelector('.pc-text'), { yPercent: -18, opacity: 0.35, ease: 'none', scrollTrigger: { trigger: '.pc-hero', start: 'top top', end: 'bottom top', scrub: 0.5 } });
     // Filas horizontales: en escritorio avanzan mientras bajas. Se crean antes que el resto para que
     // las piezas de la fila puedan engancharse a su avance (reveal.js lee reel._track).
     G.matchMedia().add('(min-width: 1100px)', () => {
