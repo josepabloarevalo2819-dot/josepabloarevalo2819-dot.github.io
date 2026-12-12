@@ -1,0 +1,279 @@
+/* Fase 3 · Home — Concepto A «Mapa de ideas» (v3)
+   Ideas como objetos tipográficos (sin cajas), piezas completas y clicables,
+   cada categoría abre una lista; cada proyecto lleva a su página. */
+
+/* Barra superior fija: el nombre (vuelve al mapa), Sobre mí, Contacto y el botón siempre a mano.
+   Arriba del todo es transparente sobre el mapa; al bajar toma fondo para que se lea encima del contenido. */
+.hbar { position: fixed; z-index: 9; transition: background-color .3s, box-shadow .3s; }
+.hbar.solid { background: color-mix(in srgb, var(--ink) 84%, transparent); backdrop-filter: blur(14px); box-shadow: 0 1px 0 var(--hair); }
+
+/* ---------- Pizarrón ---------- */
+.board { position: relative; min-height: max(100svh, 840px); /* el mapa necesita esta altura para que piezas y textos no se encimen */ overflow: hidden; transform-origin: 50% 45%; } /* sin fondo propio: la luz la pone atmos.js */
+
+/* Fondo vivo (field.js): retícula de puntos, guías del cursor y trazos de construcción, debajo de los hilos */
+#wires { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; overflow: visible; }
+#wires .pulse { fill: none; stroke: var(--c); stroke-width: 2.4; stroke-linecap: round; visibility: hidden; }
+/* Anclaje con manejadores a mitad de cada hilo (como un trazo de pluma) */
+#wires .pen .handle { fill: none; stroke: rgba(239,239,236,.26); stroke-width: 1; transition: stroke .3s; }
+#wires .pen .knob { fill: var(--ink); stroke: rgba(239,239,236,.4); stroke-width: 1; transition: stroke .3s, fill .3s; }
+#wires .pen .anchor { fill: var(--ink); stroke: rgba(239,239,236,.5); stroke-width: 1; transition: stroke .3s, fill .3s; }
+#wires .pen.is-hot .handle, #wires .pen.is-hot .knob { stroke: var(--c); }
+#wires .pen.is-hot .anchor, #wires .pen.sel .anchor { stroke: var(--c); fill: var(--c); }
+#wires .pen.sel .handle { stroke: rgba(239,239,236,.6); }
+#wires .pen.sel .knob { stroke: rgba(239,239,236,.8); }
+#wires .wire { fill: none; stroke: rgba(239,239,236,.32); stroke-width: 1; transition: stroke .3s, stroke-width .3s; }
+#wires .wire.is-hot { stroke: var(--c); stroke-width: 1.5; }
+#wires .draw { fill: none; stroke: #fff; stroke-width: 10; }
+#wires .dot { fill: var(--ink); stroke: rgba(239,239,236,.45); stroke-width: 1; transition: stroke .3s, fill .3s; }
+#wires .dot.is-hot { stroke: var(--c); fill: var(--c); }
+/* Escritorio: el trazo único y sus puntos de anclaje (uno por idea) */
+#wires .stroke { fill: none; stroke: rgba(239,239,236,.34); stroke-width: 1.3; stroke-linecap: round; }
+/* La pluma (home.js): cada tramo se entinta del color de la idea a la que llega */
+#wires .s-ink { visibility: hidden; }
+#wires .i-seg { fill: none; stroke-width: 3.4; stroke-linecap: round; opacity: .95; }
+#wires .nib { fill: var(--cream); stroke: var(--ink); stroke-width: 2; visibility: hidden; }
+/* Manejadores: salen del ancla cuando la pluma arrastra (home.js los estira) */
+#wires .stop .handle { fill: none; stroke: rgba(239,239,236,.55); stroke-width: 1; }
+#wires .stop .knob { fill: var(--ink); stroke: rgba(239,239,236,.75); stroke-width: 1.2; transition: stroke .3s, fill .3s; }
+#wires .live { stroke-linecap: round; fill: none; opacity: 0; }
+#wires .p-end { fill: var(--ink); stroke: rgba(239,239,236,.7); stroke-width: 1.4; }
+#wires .p-end.sel, #wires .stop.sel .anchor { fill: var(--c, var(--cream)); }
+#wires .stop .anchor { fill: var(--ink); stroke: var(--c); stroke-width: 1.4; transition: fill .35s, stroke-width .35s; }
+#wires .stop.is-lit .anchor, #wires .stop.is-hot .anchor { fill: var(--c); }
+#wires .stop.is-hot .handle, #wires .stop.is-hot .knob { stroke: var(--c); }
+#wires .stop.is-hot .knob { fill: var(--c); }
+#thread .anchor.is-hidden { display: none; }
+
+
+.hub { position: absolute; z-index: 3; left: 50%; top: 55%; width: 620px; margin-left: -310px; text-align: center; translate: 0 -50%; }
+.hub .role { justify-content: center; }
+.hub h1 { font: 700 66px/.94 var(--font); font-stretch: 96%; letter-spacing: -.035em; margin: 22px 0 22px; text-wrap: balance; }
+.hub h1 em { font-style: normal; color: var(--accent); }
+.hub .sub { max-width: 440px; margin: 0 auto 30px; color: var(--soft); font-size: 18px; line-height: 1.45; text-wrap: pretty; }
+.mask-line { padding: .1em 0 .04em; margin: -.1em 0 -.04em; }
+
+/* Ideas: tipografía sobre el pizarrón, sin recuadro */
+.node { position: absolute; z-index: 3; width: 270px; --c: var(--cream); transition: opacity .35s; will-change: transform; }
+.node-link { display: block; cursor: pointer; }
+.node .num { display: flex; align-items: center; gap: 10px; font: 600 14px/1 var(--font); color: var(--c); font-variant-numeric: tabular-nums; }
+.node .num::after { content: ""; height: 1px; flex: 1; max-width: 48px; background: currentColor; opacity: .6; transform-origin: 0 50%; transition: transform .5s var(--ease); }
+.node h2 { font: 700 36px/.96 var(--font); font-stretch: 98%; letter-spacing: -.03em; margin: 14px 0 10px; transition: color .3s; }
+.node p { margin: 0 0 14px; font-size: 15px; line-height: 1.45; color: var(--soft); }
+.node .more { display: inline-flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; }
+.node .more .wire { width: 30px; height: 11px; }
+
+/* Abanico de piezas: completas (sin recorte) y cada una lleva a su proyecto */
+/* --fk: escala que home.js (fitFans) baja si el abanico, abierto por el hover, tocaría algún texto */
+.board { --fh0: clamp(104px, 16.5vh, 150px); } /* alto base de las piezas del abanico */
+.fan { position: absolute; display: flex; width: max-content; align-items: flex-end; --fh: calc(var(--fh0) * var(--fk, 1)); --fw: calc(var(--fh) * 1.16); }
+.fan a { position: relative; flex: none; display: block; border-radius: 4px; }
+.fan a + a { margin-left: calc(var(--fh) * -.3); }
+.fan img { width: min(var(--fw), calc(var(--fh) * var(--r, 1))); height: auto; border-radius: 4px; box-shadow: 0 18px 36px -14px rgba(0,0,0,.85); } /* la sombra va en la imagen: al bajar, la imagen se separa de su enlace (home.js) */
+.fan a:focus-visible { outline-offset: 3px; }
+
+/* Las dos ideas de arriba bajan lo necesario para que su abanico (que sube sobre ellas) no quede bajo la barra fija */
+.n-marca { left: 4.5%; top: max(19%, calc(var(--fh0) * .38 + 116px)); --c: var(--c-qubik); }
+.n-marca .fan { left: calc(100% + 12px); top: calc(var(--fh) * -.38); }
+.n-eventos { right: 4.5%; top: max(17%, calc(var(--fh0) * .38 + 116px)); --c: var(--c-nationals); }
+.n-eventos .fan { right: calc(100% + 12px); top: calc(var(--fh) * -.38); flex-direction: row-reverse; }
+.n-eventos .fan a + a { margin-left: 0; margin-right: calc(var(--fh) * -.3); }
+.n-eventos .fan.is-two a + a { margin-right: calc(var(--fh) * -.08); } /* dos proyectos: casi sin taparse */
+.n-contenido { left: 4.5%; bottom: 9%; --c: var(--c-lusso); }
+.n-contenido .fan { left: -6px; bottom: calc(100% + 22px); }
+
+/* Sobre mí y contacto en el mapa: más presencia, con su propio movimiento */
+.mini { position: absolute; z-index: 3; display: flex; align-items: center; gap: 16px; font: 700 24px/1 var(--font); letter-spacing: -.02em; transition: opacity .35s; will-change: transform; }
+.mini small { display: block; margin-top: 7px; font-size: 14px; font-weight: 400; letter-spacing: 0; color: var(--muted); }
+.mini .av { position: relative; flex: none; width: 68px; height: 68px; border-radius: 50%; }
+.mini .av img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; object-position: 50% 25%; transition: transform .6s var(--ease); }
+.mini .av::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 1px solid var(--c); opacity: 0; transform: scale(.85); transition: transform .6s var(--ease), opacity .4s; }
+.mini .go { display: inline-block; margin-left: 6px; transition: transform .5s var(--ease); }
+.m-sobre { right: 10%; bottom: 22%; --c: var(--accent); }
+.m-contacto { right: 27%; bottom: 7%; --c: #25d366; align-items: flex-start; }
+.m-contacto .av { display: grid; place-items: center; border: 1px solid var(--hair); }
+.m-contacto .av::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: #25d366; animation: ping 2.4s var(--ease) infinite; }
+
+.m-contacto .title { display: block; color: var(--cream); padding-top: 8px; }
+.m-contacto .links { display: flex; gap: 18px; margin-top: 10px; font-size: 15px; font-weight: 500; letter-spacing: 0; color: var(--soft); }
+.m-contacto .links a { display: inline-flex; align-items: center; gap: 6px; }
+.m-contacto .links a:hover { color: var(--cream); }
+.m-contacto .links svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .45s var(--ease); }
+.m-contacto .links a:hover svg { transform: rotate(45deg); }
+
+@media (hover: hover) and (pointer: fine) {
+  .node:hover h2 { color: var(--c); }
+  .node:hover .num::after { transform: scaleX(1.6); }
+  .node:hover .more { color: var(--c); }
+  .node:hover .more .wire path { transform: scaleX(1); }
+  .node:hover .more .wire circle { fill: currentColor; }
+  .mini:hover .av::after { opacity: 1; transform: scale(1); }
+  .m-sobre:hover .av img { transform: scale(1.08); }
+  .m-sobre:hover .go { transform: translateX(6px); }
+  .stack:has(.node:hover, .mini:hover) :is(.node, .mini):not(:hover) { opacity: .35; }
+}
+
+/* ---------- Categoría abierta: título + lista de proyectos ---------- */
+.idea { position: fixed; inset: 0; z-index: 10; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--ink-2); color: var(--cream); overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; --accent: var(--c); --fill: var(--c); --on-fill: var(--ink); }
+.idea::backdrop { background: transparent; }
+.idea.is-closing { pointer-events: none; }
+
+.idea-bar { position: sticky; top: 0; z-index: 5; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 24px; padding: 22px 48px; background: linear-gradient(var(--ink-2) 55%, transparent); }
+.back, .close { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; font-size: 15px; font-weight: 500; color: var(--soft); transition: color .2s; }
+.back:hover, .close:hover { color: var(--cream); }
+.back svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform .5s var(--ease); }
+.back:hover svg { transform: translateX(-5px); }
+.close { justify-self: end; }
+.close .x { position: relative; width: 18px; height: 18px; transition: transform .6s var(--ease); }
+.close .x::before, .close .x::after { content: ""; position: absolute; left: 0; top: 50%; width: 100%; height: 1.5px; background: currentColor; transform: rotate(45deg); }
+.close .x::after { transform: rotate(-45deg); }
+.close:hover .x { transform: rotate(90deg); }
+.tabs { display: flex; gap: 26px; font-size: 15px; font-weight: 500; }
+.tabs a { position: relative; display: inline-flex; align-items: center; min-height: 44px; color: var(--muted); transition: color .2s; }
+.tabs a::before { content: ""; position: absolute; left: 0; right: 0; bottom: 8px; height: 1.5px; background: var(--tc); transform: scaleX(0); transform-origin: 0 50%; transition: transform .35s var(--ease); }
+.tabs a:hover, .tabs a[aria-current="page"] { color: var(--cream); }
+.tabs a[aria-current="page"]::before, .tabs a:hover::before { transform: scaleX(1); }
+
+.idea-main { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 72px; align-items: center; max-width: 1440px; min-height: calc(100svh - 88px); margin: 0 auto; padding: 48px 48px 80px; }
+.idea-head { container-type: inline-size; } /* el título se mide contra su columna, no contra la pantalla */
+.idea-head .eyebrow { margin-bottom: 26px; }
+.idea-title { font: 700 min(clamp(64px, 7.4vw, 120px), calc(var(--fit, 20.5) * 1cqi))/.9 var(--font); font-stretch: 94%; letter-spacing: -.035em; margin: 0 0 28px; transform-origin: 0 0; }
+.idea-title span { display: block; color: var(--c); }
+.idea .lede { max-width: 420px; margin: 0; font-size: 19px; line-height: 1.45; color: var(--soft); text-wrap: pretty; }
+
+.plist { list-style: none; margin: 0; padding: 0; }
+.plist li + li { border-top: 1px solid var(--hair); }
+.plist a { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 18px; padding: 30px 0; }
+.plist .n { align-self: start; padding-top: 10px; font-size: 14px; font-weight: 600; color: var(--pc); font-variant-numeric: tabular-nums; }
+.plist .t { display: block; font: 700 clamp(36px, 3.6vw, 58px)/.98 var(--font); font-stretch: 96%; letter-spacing: -.03em; transition: transform .4s var(--ease), color .25s; }
+.plist .s { display: block; margin-top: 10px; font-size: 15px; color: var(--muted); transition: transform .4s var(--ease) .03s; }
+.plist .go { display: block; color: var(--muted); transition: color .25s; }
+.plist .go .wire { width: 52px; height: 18px; }
+.plist .thumb { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .plist a { transition: opacity .35s; }
+  .plist:has(a:hover) a:not(:hover) { opacity: .35; }
+  .plist a:hover .t { transform: translateX(14px); color: var(--pc); }
+  .plist a:hover .s { transform: translateX(14px); }
+  .plist a:hover .go { color: var(--pc); }
+  .plist a:hover .wire path { transform: scaleX(1); }
+  .plist a:hover .wire circle { fill: currentColor; }
+}
+
+/* Vista previa: la pieza completa sigue al cursor */
+.peek { position: fixed; left: 0; top: 0; z-index: 20; width: 300px; pointer-events: none; opacity: 0; visibility: hidden; }
+.peek img { width: 100%; height: auto; border-radius: 6px; box-shadow: 0 40px 80px -24px rgba(0,0,0,.9); }
+
+/* ---------- Sobre mí y contacto ---------- */
+.section { position: relative; padding: 140px 48px; }
+.section .wrap { position: relative; z-index: 2; max-width: 1240px; margin: 0 auto; }
+/* El hilo: una sola línea que une el mapa con Sobre mí y Contacto */
+main { position: relative; }
+#thread { position: absolute; left: 0; top: 0; z-index: 1; overflow: visible; pointer-events: none; }
+#thread .ghost { fill: none; stroke: var(--cream); stroke-opacity: .14; stroke-width: 1; stroke-dasharray: 2 7; }
+#thread .line { fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-linecap: round; }
+#thread .tip { fill: var(--ink); stroke: var(--accent); stroke-width: 1.6; }
+#thread .anchor { fill: var(--ink); stroke: var(--cream); stroke-opacity: .4; stroke-width: 1; transition: fill .3s, stroke .3s, stroke-opacity .3s; }
+#thread .anchor.is-on { fill: var(--accent); stroke: var(--accent); stroke-opacity: 1; }
+#thread .handle { fill: none; stroke: rgba(239,239,236,.55); stroke-width: 1; }
+#thread .knob { fill: var(--ink); stroke: rgba(239,239,236,.8); stroke-width: 1.2; }
+/* La segunda pluma, en la punta del hilo: continúa el trazo del mapa por la página */
+.thread-pen { --ic: var(--accent); z-index: 3; visibility: visible; opacity: 0; transition: opacity .35s; }
+.thread-pen.is-on { opacity: 1; }
+@media (max-width: 1099px) { .thread-pen .tag { display: none; } } /* en el celular el hilo pasa pegado al texto: sin etiqueta para no taparlo */
+.section h2 { font: 700 clamp(56px, 6.6vw, 108px)/.92 var(--font); font-stretch: 94%; letter-spacing: -.035em; margin: 24px 0 30px; }
+.section .lead { font-size: clamp(22px, 2vw, 28px); line-height: 1.3; font-weight: 500; letter-spacing: -.015em; max-width: 620px; margin: 0 0 22px; text-wrap: pretty; }
+.section .body { max-width: 560px; margin: 0 0 48px; color: var(--soft); text-wrap: pretty; }
+.about .wrap { display: grid; grid-template-columns: 420px 1fr; gap: 80px; align-items: start; }
+/* La foto, seleccionada como en el programa de diseño */
+.about .pic { position: relative; }
+.about .photo { overflow: hidden; aspect-ratio: 4 / 5; border-radius: 2px; }
+/* Recuadro de selección (home.js): se arrastra al llegar; luego el borde punteado avanza (selección activa) */
+.about .sel { --st: -10px; --sr: -10px; --sb: -10px; --sl: -10px; position: absolute; inset: var(--st) var(--sr) var(--sb) var(--sl); pointer-events: none;
+  --a: var(--accent);
+  background: linear-gradient(90deg, var(--a) 55%, transparent 0) 0 0 / 9px 1px repeat-x, linear-gradient(90deg, var(--a) 55%, transparent 0) 0 100% / 9px 1px repeat-x,
+    linear-gradient(0deg, var(--a) 55%, transparent 0) 0 0 / 1px 9px repeat-y, linear-gradient(0deg, var(--a) 55%, transparent 0) 100% 0 / 1px 9px repeat-y; }
+.about .sel.is-live { animation: ants 1.1s linear infinite; }
+@keyframes ants { to { background-position: 9px 0, -9px 100%, 0 -9px, 100% 9px; } }
+.about .sel i { transition: background-color .25s, width .25s var(--ease), height .25s var(--ease), margin .25s var(--ease); }
+.about .sel i.is-grab { width: 13px; height: 13px; margin: -7px 0 0 -7px; background: var(--accent); }
+@media (prefers-reduced-motion: reduce) { .about .sel.is-live { animation: none; } }
+.about .sel i { position: absolute; width: 9px; height: 9px; margin: -5px 0 0 -5px; background: var(--ink); border: 1px solid var(--accent); }
+.about .sel i:nth-child(1) { left: 0; top: 0; } .about .sel i:nth-child(2) { left: 50%; top: 0; } .about .sel i:nth-child(3) { left: 100%; top: 0; }
+.about .sel i:nth-child(4) { left: 100%; top: 50%; } .about .sel i:nth-child(5) { left: 100%; top: 100%; } .about .sel i:nth-child(6) { left: 50%; top: 100%; }
+.about .sel i:nth-child(7) { left: 0; top: 100%; } .about .sel i:nth-child(8) { left: 0; top: 50%; }
+.about .photo img { width: 100%; height: 115%; object-fit: cover; object-position: 50% 25%; }
+.facts { display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px; margin: 0; }
+.facts div { padding: 18px 0; border-top: 1px solid var(--hair); }
+.facts dt { font-size: 14px; color: var(--muted); margin-bottom: 6px; }
+.facts dd { margin: 0; font-size: 17px; font-weight: 500; }
+.contact { overflow: hidden; padding-bottom: 64px; }
+.contact h2 { max-width: 12.5ch; text-wrap: balance; } /* dos líneas; solo el mensaje principal del inicio va en tres */
+.contact .lead { margin-bottom: 40px; max-width: 520px; }
+/* Piezas del portafolio flotando a la derecha, cada una a su profundidad: el mapa vuelve antes de despedirse */
+.float { position: absolute; z-index: 1; top: 110px; right: max(32px, calc((100vw - 1240px) / 2 - 24px)); width: min(46vw, 600px); height: 560px; }
+.float a { position: absolute; display: block; border-radius: 4px; box-shadow: 0 30px 60px -24px rgba(0,0,0,.9); transition: box-shadow .4s var(--ease); }
+.float a:hover { box-shadow: 0 0 0 2px var(--cream), 0 30px 60px -24px rgba(0,0,0,.9); }
+.float img { display: block; width: auto; height: 100%; border-radius: 4px; }
+.contact .actions .cta { transition: box-shadow .5s var(--ease); }
+.contact .actions .cta.is-reached { box-shadow: 0 0 0 1px var(--ink), 0 0 0 3px var(--accent); } /* el hilo llega y lo enciende */
+.contact .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 20px; margin-bottom: 28px; }
+.contact .pdf { display: inline-block; margin-bottom: 80px; }
+.channels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 40px; }
+.channels > * { display: block; padding: 20px 0; border-top: 1px solid var(--hair); font-size: 18px; font-weight: 500; overflow-wrap: anywhere; }
+.channels small { display: block; font-size: 14px; font-weight: 400; color: var(--muted); margin-bottom: 8px; }
+.mail-row .copy { display: inline-flex; align-items: center; min-height: 44px; margin-top: 12px; padding: 0 16px; border-radius: 3px; box-shadow: inset 0 0 0 1px var(--line); font-size: 14px; font-weight: 500; color: var(--soft); transition: color .2s, box-shadow .2s, background-color .2s; }
+.mail-row .copy:hover { color: var(--cream); box-shadow: inset 0 0 0 1px var(--cream); }
+.mail-row .copy.is-done { background: var(--accent); color: var(--ink); box-shadow: none; }
+
+
+/* Antes de que GSAP arranque, lo que va a entrar no se ve (sin JS todo es visible) */
+.js:not(.ready) [data-intro] { visibility: hidden; }
+
+/* ---------- Celular ---------- */
+@media (max-width: 1099px) {
+  .board { padding: 96px 20px 64px; }
+  .hub, .node, .mini { position: relative; inset: auto; }
+  .hub { width: auto; margin: 0; text-align: left; translate: none; }
+  .hub .role { justify-content: flex-start; font-size: 14px; }
+  .hub h1 { font-size: clamp(44px, 12.6vw, 66px); margin: 16px 0 18px; }
+  .hub .sub { margin: 0 0 26px; font-size: 17px; }
+  .stack { display: block; }
+  .node { width: 84%; margin-top: 206px; }
+  .node:nth-child(even) { margin-left: auto; }
+  .node h2 { font-size: 34px; }
+  .fan { --fh: 152px; --fw: 132px; }
+  .fan a + a { margin-left: -44px; }
+  .n-marca .fan, .n-contenido .fan { left: auto; right: -8px; top: auto; bottom: calc(100% + 24px); }
+  .n-eventos .fan { right: auto; left: -8px; top: auto; bottom: calc(100% + 24px); flex-direction: row; }
+  .n-eventos .fan a + a { margin-right: 0; margin-left: -44px; }
+  .n-eventos .fan.is-two a + a { margin-left: -12px; }
+  .minis { display: grid; gap: 40px; margin-top: 96px; }
+  .mini { font-size: 24px; }
+  .m-contacto { margin-left: auto; }
+
+  .idea-bar { grid-template-columns: auto 1fr auto; padding: 12px 20px; gap: 12px; }
+  .back span, .close span { display: none; }
+  .tabs { justify-content: center; gap: 16px; font-size: 14px; }
+  .idea-main { grid-template-columns: 1fr; gap: 40px; min-height: 0; padding: 28px 20px 64px; }
+  .idea-title { font-size: min(clamp(52px, 15vw, 84px), calc(var(--fit, 20.5) * 1cqi)); margin-bottom: 20px; }
+  .idea .lede { font-size: 17px; }
+  .plist a { grid-template-columns: auto minmax(0, 1fr) auto; gap: 16px; padding: 22px 0; }
+  .plist .n { display: none; }
+  .plist .thumb { display: block; width: min(96px, calc(76px * var(--r, 1))); height: auto; border-radius: 4px; justify-self: center; }
+  .plist .t { font-size: 30px; }
+  .plist .s { font-size: 14px; margin-top: 6px; }
+  .plist .go .wire { width: 40px; height: 14px; }
+
+  .section { padding: 96px 20px; }
+  .about .wrap { grid-template-columns: 1fr; gap: 40px; }
+  .about .pic { max-width: 330px; margin-left: 24px; } /* deja el margen izquierdo libre para el hilo */
+  .contact h2 { max-width: none; }
+  .float { position: relative; top: auto; right: auto; width: auto; height: 200px; margin: -24px 0 72px 16px; }
+  .facts, .channels { grid-template-columns: 1fr; }
+}
+@media (min-width: 1100px) { .stack, .minis { display: contents; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .node, .mini, .plist .t, .plist .s, .close .x, .back svg, .mini .av img, .mini .av::after { transition: none; }
+  .m-contacto .av::before { animation: none; }
+}

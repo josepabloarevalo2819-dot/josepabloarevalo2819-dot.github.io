@@ -1,0 +1,43 @@
+/* Sistema de diseño compartido — PDF y web
+   José Pablo Arévalo López · Portafolio 2026
+   Cada color es un proyecto: la barra de 8 colores funciona como índice visual. */
+
+:root {
+  /* Neutros */
+  --ink: #141412;
+  --ink-2: #1c1b18;
+  --ink-3: #26241f;
+  --cream: #ece8df;
+  --cream-2: #e2ddd1;
+  --paper: #f5f2eb;
+
+  --muted-on-dark: #9a958a;
+  --muted-on-light: #5e5a52;
+  --line-on-dark: #34312b;
+  --line-on-light: #cbc6bb;
+
+  /* Un color por proyecto (orden = orden del portafolio) */
+  --c-lusso: #7fafd6;
+  --c-nationals: #e0915a;
+  --c-qubik: #5dae73;
+  --c-minecode: #3fb4bf;
+  --c-coco: #c79a72;
+  --c-jinetes: #d9605c;
+  --c-luna: #d98ba6;
+  --c-rave: #a6c83e;
+
+  /* Fondos tintados por proyecto (páginas oscuras) */
+  --bg-lusso: #0f1330;
+  --bg-nationals: #22160e;
+  --bg-qubik: #0f1511;
+  --bg-minecode: #0a1c1e;
+  --bg-coco: #f1e8cc;
+  --bg-jinetes: #130b0b;
+  --bg-luna: #e6eef7;
+  --bg-rave: #0c160b;
+
+  /* Tipografía */
+  --display: 'Big Shoulders Display', 'Bahnschrift Condensed', 'Arial Narrow', 'Roboto Condensed', sans-serif;
+  --sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', monospace;
+}
