@@ -1,4 +1,4 @@
-/* Página de proyecto: las piezas se ven completas, siempre en su proporción original */
+﻿/* Página de proyecto: las piezas se ven completas, siempre en su proporción original */
 
 body { background: var(--pbg, var(--ink)); }
 .pbar { position: fixed; z-index: 20; display: grid; grid-template-columns: 1fr auto 1fr; transition: transform .5s var(--ease), background-color .3s; }
@@ -11,21 +11,27 @@ body { background: var(--pbg, var(--ink)); }
 .back-link:hover svg { transform: translateX(-5px); }
 
 .wrap { max-width: 1440px; margin: 0 auto; padding: 0 48px; }
-/* Escala tipográfica de la página (de mayor a menor): título 128 · titular de sección 74 · concepto 54 ·
-   encargo 24 · cuerpo 19 · dato 16 · rótulo 12 en versalitas. Cada nivel cambia de tamaño Y de peso o color. */
-.pc-hero { position: relative; padding: 124px 0 88px; overflow: hidden; }
-.pc-hero .wrap { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 80px; align-items: start; }
-.pc-hero .pc-text { padding-top: 24px; }
-.pc-hero h1 { font: 700 clamp(64px, 7.4vw, 128px)/.9 var(--font); font-stretch: 92%; letter-spacing: -.035em; margin: 18px 0 44px; text-wrap: balance; }
-/* El encargo: qué necesitaba el cliente (lo que la pieza no cuenta) */
-.brief { max-width: 34em; margin: 0 0 40px; }
+/* Sala de exposición: la obra cuelga grande y el texto trabaja como la ficha de museo junto a ella.
+   Escala: nombre del proyecto (llena su espacio, hasta 210) · idea 104 · sala 74 · frase 26 · cuerpo 19 ·
+   dato 15 · rótulo 12 en versalitas. Cada nivel cambia de tamaño Y de peso o color. */
 .rot { margin: 0 0 14px; font: 600 12px/1.2 var(--font); letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
-.pc-hero .lead { margin: 0; font-size: clamp(20px, 1.55vw, 24px); line-height: 1.42; font-weight: 500; letter-spacing: -.01em; color: inherit; text-wrap: pretty; }
-/* Ficha técnica: rótulo a la izquierda, dato a la derecha, como una hoja de especificaciones */
-.meta { display: grid; grid-template-columns: minmax(0, 1fr); max-width: 34em; margin: 0; border-bottom: 1px solid var(--hair); }
-.meta div { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: 16px; align-items: baseline; padding: 15px 0; border-top: 1px solid var(--hair); }
-.meta dt { margin: 0; font: 600 12px/1.5 var(--font); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
-.meta dd { margin: 0; font-size: 16px; font-weight: 500; line-height: 1.4; }
+
+/* Portada vertical: la pieza a la izquierda, a toda la altura de la pantalla; el nombre, enorme, se monta
+   sobre su borde derecho (la obra y la firma se tocan); debajo, la frase y la ficha. */
+.pc-hero { position: relative; padding: 112px 0 72px; overflow: hidden; }
+.pc-hero .wrap { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: 1fr auto; align-items: end; min-height: calc(100svh - 184px); }
+.pc-hero .hero-piece { grid-column: 1; grid-row: 1 / span 2; align-self: center; position: relative; z-index: 1; }
+.pc-name { grid-column: 2; grid-row: 1; position: relative; z-index: 2; margin-left: -6vw; container-type: inline-size; }
+.pc-name .eyebrow { margin: 0 0 18px calc(6vw + 56px); }
+.pc-hero h1 { margin: 0; font: 700 clamp(44px, calc(100cqi / (var(--lc, 10) * .56)), 210px)/.86 var(--font); font-stretch: 92%; letter-spacing: -.045em; text-wrap: balance; }
+body:not(.light) .pc-hero h1 { text-shadow: 0 6px 40px rgba(0,0,0,.35); }
+.pc-hero .pc-text { grid-column: 2; grid-row: 2; padding: 40px 0 0 56px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px 48px; align-items: start; }
+.pc-line { margin: 0; max-width: 18em; font-size: clamp(21px, 1.75vw, 27px); line-height: 1.25; font-weight: 600; letter-spacing: -.015em; text-wrap: balance; }
+/* Ficha de museo: rótulo pequeño sobre el dato, sin cajas */
+.meta { display: grid; gap: 16px; margin: 0; padding-left: 20px; border-left: 2px solid var(--accent); }
+.meta div { display: grid; gap: 3px; }
+.meta dt { margin: 0; font: 600 11px/1.4 var(--font); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.meta dd { margin: 0; font-size: 15px; font-weight: 500; line-height: 1.4; }
 
 /* Pieza: proporción original, sin recorte */
 .piece { margin: 0; }
@@ -46,12 +52,11 @@ body { background: var(--pbg, var(--ink)); }
   .grid .frame, .cat .frame { transition: filter .45s var(--ease), box-shadow .45s var(--ease); }
 }
 .piece img { width: 100%; height: auto; }
-.pc-hero .piece { justify-self: end; width: min(100%, 560px); }
-/* La portada vertical cabe entera en la primera pantalla, bajo la barra */
-@media (min-width: 1100px) { .pc-hero:not(.is-wide) .piece .frame { width: min(100%, calc((100svh - 150px) * var(--r, 1))); margin-left: auto; } }
+/* La portada vertical cabe entera en la primera pantalla, bajo la barra, y no pasa de la mitad del ancho */
+@media (min-width: 1100px) { .pc-hero:not(.is-wide) .hero-piece .frame { width: min(46vw, calc((100svh - 150px) * var(--r, 1))); } }
 
 .stats { border-block: 1px solid var(--hair); }
-.stats .wrap { display: grid; grid-template-columns: repeat(3, 1fr); }
+.stats .wrap { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
 .stat { padding: 40px 0; }
 .stat + .stat { padding-left: 40px; border-left: 1px solid var(--hair); }
 .stat b { display: block; font: 700 clamp(60px, 6.4vw, 104px)/.92 var(--font); font-stretch: 92%; letter-spacing: -.035em; color: var(--accent); font-variant-numeric: tabular-nums; }
@@ -63,18 +68,25 @@ body { background: var(--pbg, var(--ink)); }
 .block-head { display: grid; grid-template-columns: minmax(0, max-content) minmax(300px, 440px); gap: 28px 64px; align-items: end; justify-content: start; margin-bottom: 44px; }
 .bh-title { max-width: 19ch; font-size: clamp(42px, 4.4vw, 74px); } /* el título ocupa una o dos líneas, nunca tres */
 .block-head h2 { font: 700 1em/.94 var(--font); font-stretch: 94%; letter-spacing: -.03em; margin: 0; text-wrap: balance; }
-.kicker { display: flex; align-items: center; gap: 12px; margin: 0 0 20px; font: 500 15px/1.3 var(--font); color: var(--muted); font-variant-numeric: tabular-nums; }
-.kicker span { font-weight: 600; color: var(--accent); }
-.kicker span::after { content: ""; display: inline-block; width: 28px; height: 1px; margin-left: 12px; vertical-align: middle; background: currentColor; opacity: .6; }
 /* El texto de la sección es cuerpo de lectura (no compite con el titular): más chico, más suelto, en gris claro */
-.block-head .deck { position: relative; margin: 0 0 .3em; padding-top: 20px; font-size: clamp(17px, 1.25vw, 19px); line-height: 1.55; font-weight: 400; color: var(--soft); text-wrap: pretty; }
-.block-head .deck::before { content: ""; position: absolute; left: 0; top: 0; width: 40px; height: 2px; background: var(--accent); }
-/* Concepto: la idea en un titular y, a su lado, por qué funciona */
-.reto { padding: 112px 0; border-top: 1px solid var(--hair); }
-.reto .wrap { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 28px 80px; align-items: end; }
-.reto-title { margin: 18px 0 0; font: 700 clamp(38px, 3.5vw, 56px)/1 var(--font); font-stretch: 94%; letter-spacing: -.03em; text-wrap: balance; }
-.reto-text { margin: 0; padding-bottom: .25em; max-width: 34em; font-size: clamp(17px, 1.25vw, 19px); line-height: 1.6; color: var(--soft); text-wrap: pretty; }
-.stats + .reto { border-top: 0; }
+.deck { position: relative; margin: 0 0 .3em; padding-top: 20px; font-size: clamp(17px, 1.25vw, 19px); line-height: 1.55; font-weight: 400; color: var(--soft); text-wrap: pretty; }
+.deck::before { content: ""; position: absolute; left: 0; top: 0; width: 40px; height: 2px; background: var(--accent); }
+
+/* El encargo y la idea: el encargo en cuerpo de lectura arriba a la izquierda; la idea, el titular más grande
+   de la página después del nombre; el porqué, corrido a la derecha bajo ella (lectura en zigzag, no en columnas) */
+.story { padding: 128px 0 112px; }
+.story .wrap { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; }
+.story .brief { grid-column: 1 / span 6; grid-row: 1; }
+.story .lead { margin: 0; font-size: clamp(19px, 1.5vw, 23px); line-height: 1.45; font-weight: 500; letter-spacing: -.01em; text-wrap: pretty; }
+.story-label { grid-column: 1 / span 7; grid-row: 2; margin-top: 96px; }
+.story-head { grid-column: 1 / span 7; grid-row: 3; margin: 0; font: 700 clamp(44px, 5.2vw, 88px)/.95 var(--font); font-stretch: 92%; letter-spacing: -.04em; text-wrap: balance; }
+.story-text { grid-column: 3 / span 5; grid-row: 4; margin: 40px 0 0; font-size: clamp(17px, 1.25vw, 19px); line-height: 1.6; color: var(--soft); text-wrap: pretty; }
+/* Detalle: ventana sobre la pieza que se acerca a la idea; el anillo marca el punto al llegar */
+.detail { grid-column: 9 / -1; grid-row: 1 / span 4; align-self: center; position: relative; margin: 0; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 6px; box-shadow: 0 50px 90px -40px rgba(0,0,0,.85), 0 0 0 1px var(--hair); }
+.detail-img { position: absolute; inset: 0; background: var(--img) no-repeat 0 0 / cover; }
+.detail-ring { position: absolute; left: 50%; top: 50%; width: 34%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; border: 1.5px solid var(--accent);
+  opacity: calc((var(--u, 0) - .8) * 5); scale: calc(1.4 - var(--u, 0) * .4); box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--pbg, #000) calc(max(0, var(--u, 0) - .8) * 150%), transparent); }
+.stats + .story { padding-top: 96px; }
 
 /* Campaña: fila horizontal que avanza con el scroll */
 /* Sin movimiento (o en celular) la fila se desliza sola con el dedo, la rueda o las flechas.
@@ -114,36 +126,38 @@ body.light .reel-count b { color: var(--ink); }
   .arw.to-prev:not([aria-disabled="true"]):hover svg { transform: scaleX(-1) translateX(3px); }
 }
 
-.notes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; margin-top: 96px; }
-.notes div { padding-top: 20px; border-top: 1px solid var(--hair); }
-.notes h3 { margin: 0 0 10px; font: 700 26px/1 var(--font); font-stretch: 100%; letter-spacing: -.02em; color: var(--accent); }
-.notes p { margin: 0; color: var(--soft); text-wrap: pretty; }
-
-/* Cuadrícula de piezas completas; «stagger» escalona las columnas pares */
-.grid { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: 40px 32px; align-items: start; }
-.grid.stagger .piece:nth-child(even) { margin-top: 96px; }
+/* Sala: el título queda fijo a la izquierda (proyecto.js) y a su lado cuelga el muro. En el muro cada pieza
+   tiene su columna, su ancho y su altura (--c, --s, --o: proyecto.js), así ninguna sala se ve como una tabla. */
+.gal .wrap { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: 56px; align-items: start; }
+.gal-head h2 { margin: 0; font: 700 clamp(40px, 4vw, 68px)/.94 var(--font); font-stretch: 94%; letter-spacing: -.03em; text-wrap: balance; }
+.gal-head .deck { margin-top: 28px; max-width: 26em; }
+.gal-wall { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 64px 24px; align-items: start; }
+.gal-wall .piece { grid-column: var(--c) / span var(--s); margin-top: calc(var(--o, 0) * 1vh); }
 /* Ninguna pieza más alta que la pantalla: se ve entera sin recortarla */
-.grid .piece { justify-self: center; text-align: center; }
-.grid .piece, .wide .piece { width: 100%; }
-.grid .piece .frame, .wide .piece .frame { width: min(100%, calc(86vh * var(--r, 1))); margin: 0 auto; }
-/* La pieza ancha se queda fija mientras se abre: ella y su pie caben enteros bajo la barra */
-@media (min-width: 1100px) { .wide .piece .frame { width: min(100%, calc((100svh - 220px) * var(--r, 1))); } }
+.gal-wall .piece .frame { width: min(100%, calc(84svh * var(--r, 1))); }
+.wide .piece { width: 100%; }
+.wide .piece .frame { width: min(100%, calc(86vh * var(--r, 1))); margin: 0 auto; }
+/* La pieza ancha se queda fija mientras se abre: cabe entera bajo la barra */
+@media (min-width: 1100px) { .wide .piece .frame { width: min(100%, calc((100svh - 140px) * var(--r, 1))); } .wide .wrap { max-width: none; } }
 .wide .piece + .piece { margin-top: 40px; }
-.notes-block { padding-top: 0; }
-.notes-block .notes { margin-top: 0; }
-.block + .block:not(.notes-block) { padding-top: 40px; }
+.block + .block { padding-top: 40px; }
+.story + .block { padding-top: 24px; }
+/* Al señalar una pieza del muro, las demás se apagan un poco: el ojo va a una sola */
+@media (hover: hover) and (pointer: fine) {
+  .gal-wall:has(.zoom:hover) .zoom:not(:hover) .frame { filter: saturate(.5) brightness(.55); }
+  .gal-wall .frame { transition: filter .45s var(--ease), box-shadow .45s var(--ease); }
+}
 
-/* Portada ancha: texto arriba, pieza horizontal a todo el ancho */
-.pc-hero.is-wide .wrap { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); align-items: end; row-gap: 48px; }
-.pc-hero.is-wide .pc-text { display: contents; }
-.pc-hero.is-wide .eyebrow, .pc-hero.is-wide h1 { grid-column: 1; }
-.pc-hero.is-wide .eyebrow { align-self: end; margin-bottom: -30px; }
-.pc-hero.is-wide h1 { margin-bottom: 0; }
-.pc-hero.is-wide .brief { grid-column: 2; grid-row: 2; align-self: end; margin: 0 0 .5em; }
-/* En la portada ancha la ficha va en una fila de tres, bajo el encargo */
-.pc-hero.is-wide .meta { grid-column: 1 / -1; grid-row: 3; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 40px; max-width: none; border-bottom: 0; }
-.pc-hero.is-wide .meta div { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-.pc-hero.is-wide .piece { grid-column: 1 / -1; grid-row: 4; justify-self: stretch; width: 100%; }
+/* Portada ancha: el nombre de lado a lado y, montada sobre su base, la pieza a todo el ancho de la pantalla;
+   la frase y la ficha quedan debajo, como la ficha de un cartel en la pared */
+.pc-hero.is-wide { padding-bottom: 96px; }
+.pc-hero.is-wide .wrap { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; min-height: 0; }
+.pc-hero.is-wide .pc-name { grid-column: 1; grid-row: 1; margin-left: 0; z-index: 0; }
+.pc-hero.is-wide .pc-name .eyebrow { margin-left: 0; }
+.pc-hero.is-wide .hero-piece { grid-column: 1; grid-row: 2; width: 100vw; margin: -2.4vw 0 0 calc(50% - 50vw); align-self: start; }
+.pc-hero.is-wide .hero-piece .frame { width: min(100vw, calc((100svh - 120px) * var(--r, 1))); margin: 0 auto; }
+.pc-hero.is-wide .pc-text { grid-column: 1; grid-row: 3; padding: 48px 0 0; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+.pc-hero.is-wide .meta { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 32px; }
 
 /* Proyectos con fondo claro */
 body.light { color: var(--ink); --soft: #45454a; --muted: #66666b; --hair: rgba(14, 14, 15, .16); }
@@ -153,7 +167,7 @@ body.light .cta.alt { background: transparent; color: var(--ink); box-shadow: in
 @media (hover: hover) and (pointer: fine) { body.light .cta:hover { color: var(--ink); } body.light .cta.alt:hover { color: var(--ink); } }
 body.light .back-link:hover { color: var(--ink); }
 /* Sobre fondo claro el color del proyecto se oscurece para los textos: así se lee bien (contraste AA) */
-body.light .eyebrow, body.light .notes h3, body.light .kicker span { color: color-mix(in oklab, var(--accent) 42%, var(--ink)); }
+body.light .eyebrow, body.light .rot { color: color-mix(in oklab, var(--accent) 42%, var(--ink)); }
 body.light .piece .frame { box-shadow: 0 40px 80px -40px rgba(14, 14, 20, .4); }
 
 /* Siguiente proyecto: su nombre y su pieza principal, completa. Toda la franja es el enlace */
@@ -208,9 +222,9 @@ body.light .piece .frame { box-shadow: 0 40px 80px -40px rgba(14, 14, 20, .4); }
   background: radial-gradient(closest-side, rgba(255,240,205,.95), rgba(255,206,140,.38) 26%, rgba(255,170,90,.1) 60%, transparent 100%); }
 .frame .lay img.shine { filter: brightness(1.75) saturate(1.1); -webkit-mask-image: linear-gradient(105deg, transparent calc(var(--m, 0%) - 14%), #000 var(--m, 0%), transparent calc(var(--m, 0%) + 14%)); mask-image: linear-gradient(105deg, transparent calc(var(--m, 0%) - 14%), #000 var(--m, 0%), transparent calc(var(--m, 0%) + 14%)); }
 /* La frase clave de cada texto, seleccionada al leerla */
-.reto mark, .deck mark { --sel: 0%; color: inherit; background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 34%, transparent) var(--sel), transparent var(--sel)); -webkit-box-decoration-break: clone; box-decoration-break: clone; padding: 0 .08em; border-radius: 2px; }
-.no-js .reto mark, .reduce .reto mark { --sel: 100%; }
-@media (prefers-reduced-motion: reduce) { .reto mark, .deck mark { --sel: 100%; } }
+.story mark, .deck mark { --sel: 0%; color: inherit; background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 34%, transparent) var(--sel), transparent var(--sel)); -webkit-box-decoration-break: clone; box-decoration-break: clone; padding: 0 .08em; border-radius: 2px; }
+.no-js .story mark, .reduce .story mark { --sel: 100%; }
+@media (prefers-reduced-motion: reduce) { .story mark, .deck mark { --sel: 100%; } }
 /* Catálogo completo: columnas de páginas (en escritorio cada columna avanza a su velocidad, reveal.js) */
 .cat { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 40px 28px; max-width: 1440px; margin: 0 auto; padding: 40px 48px 120px; }
 .cat .piece .frame { box-shadow: 0 30px 60px -30px rgba(0,0,0,.8); }
@@ -250,28 +264,62 @@ html { scroll-padding-top: 96px; } /* el foco y los anclajes no quedan bajo la b
 main { overflow-x: clip; } /* el cursor de selección espera fuera de la pieza: no debe ensanchar la página en el celular */
 .js:not(.ready) main { visibility: hidden; }
 
+/* Celular: la misma sala en una columna, con su propio ritmo. La obra rompe los márgenes y llega en la primera
+   pantalla; en el muro las piezas alternan de borde a borde, corridas a la derecha y a la izquierda. */
 @media (max-width: 1099px) {
   .pbar { grid-template-columns: auto 1fr auto; }
   .pbar .home { justify-self: start; }
   .back-link { min-width: 44px; }
   .back-link span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* oculto a la vista, pero el lector de pantalla sigue diciendo «Volver» */
   .wrap { padding: 0 20px; }
-  .pc-hero { padding: 104px 0 72px; }
-  .pc-hero .wrap, .block-head { grid-template-columns: 1fr; gap: 40px; }
-  .block-head { justify-content: stretch; }
-  .pc-hero h1 { font-size: clamp(50px, 13.6vw, 80px); }
-  .pc-hero .piece { justify-self: stretch; width: 100%; }
-  .meta { grid-template-columns: 1fr; }
-  .meta div { padding: 14px 0; }
-  .stats .wrap { grid-template-columns: 1fr; }
-  .stat { padding: 28px 0; }
-  .stat + .stat { padding-left: 0; border-left: 0; border-top: 1px solid var(--hair); }
-  .block { padding: 88px 0; }
-  .block-head { margin-bottom: 40px; }
-  .reto { padding: 64px 0 72px; }
-  .reto .wrap { grid-template-columns: minmax(0, 1fr); gap: 22px; }
-  .reto-title { font-size: clamp(27px, 7.4vw, 34px); line-height: 1.05; }
-  .reto-text { font-size: 17px; }
+
+  /* Portada: el nombre, la pieza de borde a borde montada sobre su base, la frase y la ficha */
+  .pc-hero, .pc-hero.is-wide { padding: 96px 0 56px; }
+  .pc-hero .wrap, .pc-hero.is-wide .wrap { display: flex; flex-direction: column; align-items: stretch; min-height: 0; }
+  .pc-name, .pc-hero.is-wide .pc-name { margin: 0; z-index: 0; }
+  .pc-name .eyebrow, .pc-hero.is-wide .pc-name .eyebrow { margin: 0 0 14px; }
+  .pc-hero h1 { font-size: clamp(40px, calc(100cqi / (var(--lc, 10) * .56)), 96px); }
+  .pc-hero .hero-piece, .pc-hero.is-wide .hero-piece { width: calc(100% + 40px); margin: 24px -20px 0; align-self: stretch; }
+  .pc-hero .hero-piece .frame, .pc-hero.is-wide .hero-piece .frame { width: 100%; border-radius: 0; }
+  .pc-hero .piece .zoom { border-radius: 0; }
+  .pc-hero .pc-text, .pc-hero.is-wide .pc-text { display: block; padding: 32px 0 0; }
+  .pc-line { font-size: 22px; }
+  .meta, .pc-hero.is-wide .meta { grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 28px; }
+
+  /* Cifras en escalera: cada una baja y se corre a la derecha, se leen como un recorrido */
+  .stats { border: 0; padding: 20px 0 8px; }
+  .stats .wrap { display: block; }
+  .stat, .stat + .stat { padding: 18px 0 18px 16px; border: 0; border-left: 1px solid var(--hair); }
+  .stat:nth-child(2) { margin-left: 26%; }
+  .stat b { font-size: clamp(54px, 16vw, 72px); }
+  .stat span { margin-top: 8px; font-size: 15px; }
+
+  .block { padding: 80px 0; }
+  .block + .block { padding-top: 24px; }
+  .story { padding: 80px 0 64px; }
+  .story .wrap { display: block; }
+  .story .lead { font-size: 19px; }
+  .detail { width: 78%; margin: 40px 0 0 auto; }
+  .story-label { margin-top: 56px; }
+  .story-head { font-size: clamp(36px, 10.6vw, 52px); line-height: .98; }
+  .story-text { margin: 28px 0 0 18%; font-size: 17px; }
+
+  .block-head { display: block; margin-bottom: 36px; }
+  .bh-title { max-width: none; font-size: clamp(38px, 11vw, 56px); }
+  .deck { margin-top: 24px; font-size: 18px; }
+
+  /* Muro: de borde a borde, corrida a la derecha, corrida a la izquierda */
+  .gal .wrap { display: block; }
+  .gal-head { margin-bottom: 40px; }
+  .gal-head h2 { font-size: clamp(38px, 11vw, 56px); }
+  .gal-wall { display: flex; flex-direction: column; gap: 40px; }
+  .gal-wall .piece { margin: 0; width: 100%; }
+  .gal-wall .piece.w-0 { width: calc(100% + 40px); margin: 0 -20px; }
+  .gal-wall .piece.w-0 .frame, .gal-wall .piece.w-0 .zoom { border-radius: 0; }
+  .gal-wall .piece.w-1 { width: 80%; align-self: flex-end; }
+  .gal-wall .piece.w-2 { width: 80%; }
+  .gal-wall .piece .frame { width: 100%; }
+
   .reel { --edge: 20px; }
   .reel-track { gap: 16px; }
   .reel .piece { width: 76vw; scroll-snap-align: center; }
@@ -281,75 +329,19 @@ main { overflow-x: clip; } /* el cursor de selección espera fuera de la pieza: 
   .arw { width: 48px; height: 48px; }
   .arw.to-prev { left: 10px; }
   .arw.to-next { right: 10px; }
-  .block-head { gap: 0; margin-bottom: 40px; }
-  .bh-title { max-width: none; font-size: clamp(40px, 11vw, 56px); }
-  .block-head .deck { margin-top: 26px; font-size: 19px; }
-  .notes { grid-template-columns: 1fr; gap: 24px; margin-top: 56px; }
-  .cat { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 14px; padding: 24px 20px 80px; }
+  .wide .piece { width: calc(100% + 40px); margin: 0 -20px; }
+  .wide .piece .frame { width: 100%; border-radius: 0; }
   .lb-fig { padding: 64px 12px 72px; }
   .lb-fig img { max-width: calc(100vw - 24px); }
   .lb .arw { top: auto; bottom: 10px; translate: none; } .lb .arw.to-prev { left: 12px; } .lb .arw.to-next { right: 12px; }
-  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 14px; }
-  .grid.land { grid-template-columns: 1fr; }
-  .grid.stagger .piece:nth-child(even) { margin-top: 40px; }
-  .pc-hero.is-wide .wrap { grid-template-columns: 1fr; row-gap: 0; }
-  .pc-hero.is-wide .pc-text { display: block; }
-  .pc-hero.is-wide .eyebrow { margin-bottom: 0; }
-  .pc-hero.is-wide .piece { margin-top: 40px; }
-  .next { padding: 80px 0 90px; }
-  .next .wrap { grid-template-columns: 1fr; gap: 48px; }
-  .next-piece { justify-self: start; }
-  .next-piece img { max-height: 56vh; }
-  .next .wire path { transform: scaleX(1); }
-  .closer { padding: 88px 0 96px; }
-  .closer h2 { font-size: clamp(32px, 9.4vw, 44px); } /* dos líneas también en el celular */
-  .next strong { font-size: clamp(40px, 11vw, 56px); }
-}
-
-/* Celular con diagramación propia: en una sola columna la página se volvía una lista. Aquí cada parte
-   tiene su gesto: la obra entra en la primera pantalla y rompe los márgenes, las cifras bajan en escalera,
-   cada sección lleva su número grande calado y las cuadrículas abren con una pieza protagonista. */
-@media (max-width: 1099px) {
-  /* Portada: título, la pieza de borde a borde y después el texto */
-  .pc-hero { padding-top: 96px; padding-bottom: 48px; }
-  .pc-hero .wrap, .pc-hero.is-wide .wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .pc-hero .pc-text, .pc-hero.is-wide .pc-text { display: contents; }
-  .pc-hero .pc-text { padding-top: 0; }
-  .pc-hero.is-wide .eyebrow, .pc-hero.is-wide h1, .pc-hero.is-wide .brief, .pc-hero.is-wide .meta, .pc-hero.is-wide .piece { grid-column: 1; grid-row: auto; align-self: auto; }
-  .pc-hero .eyebrow, .pc-hero.is-wide .eyebrow { order: 1; margin: 0; }
-  .pc-hero h1, .pc-hero.is-wide h1 { order: 2; margin: 14px 0 28px; }
-  .pc-hero .piece, .pc-hero.is-wide .piece { order: 3; width: calc(100% + 40px); margin: 0 -20px; justify-self: stretch; }
-  .pc-hero .piece .frame, .pc-hero .piece .zoom { border-radius: 0; }
-  .pc-hero .brief, .pc-hero.is-wide .brief { order: 4; position: relative; margin: 32px 0 28px; padding-left: 18px; }
-  .pc-hero .brief::before { content: ""; position: absolute; left: 0; top: 0; bottom: .2em; width: 2px; background: var(--accent); }
-  .pc-hero .lead { font-size: 19px; }
-  .pc-hero .meta, .pc-hero.is-wide .meta { order: 5; grid-template-columns: minmax(0, 1fr); gap: 0; border-bottom: 1px solid var(--hair); }
-  .pc-hero .meta div, .pc-hero.is-wide .meta div { grid-template-columns: 6.6rem minmax(0, 1fr); gap: 12px; padding: 13px 0; }
-  .meta dt { font-size: 11px; }
-  .meta dd { font-size: 15px; }
-
-  /* Cifras en escalera: cada una baja y se corre a la derecha, se leen como un recorrido */
-  .stats { border: 0; padding: 20px 0 8px; }
-  .stats .wrap { display: block; }
-  .stat, .stat + .stat { padding: 18px 0 18px 16px; border: 0; border-left: 1px solid var(--hair); }
-  .stat:nth-child(2) { margin-left: 22%; }
-  .stat:nth-child(3) { margin-left: 44%; }
-  .stat b { font-size: clamp(54px, 16vw, 72px); }
-  .stat span { margin-top: 8px; font-size: 15px; }
-
-  /* Encabezados: el número de la sección, grande y calado detrás del título */
-  .block-head { position: relative; isolation: isolate; }
-  .block-head .kicker span { position: absolute; z-index: -1; top: -.32em; right: -4px; font: 700 clamp(120px, 38vw, 170px)/1 var(--font); font-stretch: 90%; letter-spacing: -.05em;
-    color: transparent; -webkit-text-stroke: 1.2px var(--accent); opacity: .42; pointer-events: none; }
-  .block-head .kicker span::after { content: none; }
-  .block-head .kicker { min-height: 1.3em; }
-
-  /* Cuadrículas impares: la primera pieza abre a todo el ancho y las demás siguen de a dos */
-  .grid:has(> .piece:last-child:nth-child(odd):not(:first-child)) > .piece:first-child { grid-column: 1 / -1; }
-  .grid:has(> .piece:last-child:nth-child(odd):not(:first-child)) > .piece:first-child .frame { width: min(100%, calc(70vh * var(--r, 1))); }
 
   /* Siguiente proyecto: su pieza entra primero, ladeada como una tarjeta que se va a levantar */
+  .next { padding: 80px 0 90px; }
   .next .wrap { display: flex; flex-direction: column; gap: 0; }
   .next-piece { order: -1; align-self: flex-end; width: 74%; margin-bottom: 36px; rotate: -3deg; box-shadow: 0 40px 70px -30px rgba(0,0,0,.8); }
   .next-piece img { width: 100%; max-height: none; }
+  .next .wire path { transform: scaleX(1); }
+  .next strong { font-size: clamp(40px, 11vw, 56px); }
+  .closer { padding: 88px 0 96px; }
+  .closer h2 { font-size: clamp(32px, 9.4vw, 44px); } /* dos líneas también en el celular */
 }
