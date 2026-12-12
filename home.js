@@ -692,7 +692,7 @@
     // Llega al botón con un giro amplio (o derecho, si el botón está justo debajo)
     const rc = Math.max(0, Math.min(70, Xc - X2, Yc - Y2 - 30));
     d += rc > 6 ? ` L${f1(X2)},${f1(Yc - rc)} C${f1(X2)},${f1(Yc - rc * 0.45)} ${f1(X2 + rc * 0.45)},${f1(Yc)} ${f1(X2 + rc)},${f1(Yc)} L${f1(Xc)},${f1(Yc)}` : ` L${f1(X2)},${f1(Yc)}`;
-    if (mob) A.push({ x: rc > 6 ? Xc : X2, y: Yc, end: true, mark: d }); // en el celular el último clic es en el botón
+    if (!reduce) A.push({ x: rc > 6 ? Xc : X2, y: Yc, end: true, mark: d }); // el último clic es en el botón
 
     tsvg.setAttribute('width', mainEl.offsetWidth); tsvg.setAttribute('height', mainEl.offsetHeight);
     tsvg.innerHTML = `<path class="ghost" d="${d}"/><path class="line" d="${d}" pathLength="1" stroke-dasharray="1 1"/>`;
@@ -709,7 +709,7 @@
     });
     // Celular: en los tramos largos se ponen anclas intermedias (unos 400 px entre clics), como cuando se traza
     // a mano con la pluma: así cada gesto cabe en la pantalla y se ve completo
-    if (mob && !reduce) {
+    if (!reduce) {
       for (let i = 0; i < A.length - 1; i++) {
         const len = (A[i + 1].f - A[i].f) * T.L; if (len < 470) continue;
         const k = Math.ceil(len / 400) - 1, f0 = A[i].f, f2 = A[i + 1].f;
@@ -746,7 +746,7 @@
       const sz = desk() ? 52 : 34; T.pen.style.setProperty('--sz', sz + 'px'); T.tipOff = [sz * 5 / 52, sz * 47 / 52];
       T.pen.style.transformOrigin = `${T.tipOff[0]}px ${T.tipOff[1]}px`;
     }
-    T.mob = mob && !reduce;
+    T.mob = !reduce; T.phone = mob; // en las dos pantallas la pluma trabaja por gestos
     if (T.mob) mobSync();
     else { T.passed = A.filter((a) => a.f <= T.frac).length; T.drawn = -1; paintThread(); }
   }
@@ -755,8 +755,9 @@
      No se arrastra con el scroll: cuando la siguiente ancla entra en la pantalla, la pluma hace el gesto completo
      y a su ritmo. Se mueve hasta el punto con la banda elástica detrás (el tramo se curva siguiendo a la pluma),
      hace clic, arrastra hacia afuera sacando los manejadores (el tramo toma su curva final) y suelta. Si bajas
-     rápido, acelera un poco y los tramos que ya quedaron atrás se cierran de una vez. Al subir no se deshace. */
-  const TG = { done: 0, busy: false, tl: null, px: 0, py: 0, s: 1, goal: 0 };
+     rápido, acelera un poco y los tramos que ya quedaron atrás se cierran de una vez. Al subir, la pluma deshace
+     el trazo (como Ctrl+Z, rápido y hacia atrás) y al volver a bajar lo traza de nuevo. Igual en el computador. */
+  const TG = { done: 0, busy: false, tl: null, px: 0, py: 0, s: 1, goal: 0, fwd: false };
   const HANDLE = 26;
   function penAt(x, y, s = TG.s) { TG.px = x; TG.py = y; TG.s = s; if (!T.pen) return; T.pen.style.transform = `translate(${f1(x - T.tipOff[0])}px, ${f1(y - T.tipOff[1])}px) scale(${s})`; T.tip.setAttribute('cx', f1(x)); T.tip.setAttribute('cy', f1(y)); }
   function handlesOf(a, len, o) {
@@ -777,7 +778,7 @@
   // Rehace el estado tras medir de nuevo (girar el celular, cargar fuentes): lo ya trazado queda trazado
   function mobSync() {
     if (TG.tl) { TG.tl.kill(); TG.tl = null; }
-    TG.busy = false; TG.done = Math.min(TG.done, T.A.length - 1);
+    TG.busy = false; TG.fwd = false; TG.back = false; TG.done = Math.min(TG.done, T.A.length - 1);
     T.A.forEach((a, i) => { if (i <= TG.done) commit(i, false); handlesOf(a, HANDLE, i === TG.done && i > 0 ? 1 : 0); });
     T.band.style.opacity = 0; T.tip.style.opacity = 0;
     const a = T.A[TG.done]; penAt(a.x + (a.dx || 0) * (TG.done ? HANDLE : 0), a.y + (a.dy || 0) * (TG.done ? HANDLE : 0), 1);
@@ -799,7 +800,7 @@
   }
   function gesture(j) {
     const a = T.A[j], b = T.A[j + 1], pts = segPts(a, b);
-    TG.busy = true;
+    TG.busy = true; TG.fwd = true;
     T.band.style.stroke = b.c || ''; // la banda va del color de la idea a la que llega
     if (T.pen) T.pen.style.setProperty('--ic', b.c || 'var(--accent)');
     const sx = TG.px, sy = TG.py, dist = Math.hypot(b.x - sx, b.y - sy) || 1;
@@ -816,7 +817,7 @@
       penAt(b.x + b.dx * len, b.y + b.dy * len, st.s); // arrastra hacia afuera: la pluma termina en el manejador
     };
     const dur = Math.min(1.3, Math.max(0.6, dist / 380));
-    TG.tl = G.timeline({ onComplete: () => { TG.tl = null; TG.busy = false; TG.done = j + 1; } })
+    TG.tl = G.timeline({ onComplete: () => { TG.tl = null; TG.busy = false; TG.fwd = false; TG.done = j + 1; } })
       .add(() => { T.band.style.opacity = 1; })
       .to(st, { t: 1, duration: dur, ease: 'power2.inOut', onUpdate: move })
       // clic: la pluma se hunde y el ancla anterior deja de estar seleccionada
@@ -836,9 +837,38 @@
     let g = TG.done; while (g + 1 < T.A.length && T.A[g + 1].y + top < lim) g++;
     return g;
   }
+  // Al subir: hasta qué ancla debe quedar el trazo (las que bajaron del 92 % de la pantalla se deshacen).
+  // Entre el 74 % y el 92 % no pasa nada, así un scroll pequeño no hace y deshace el mismo tramo.
+  function mobBack() {
+    const top = mainEl.getBoundingClientRect().top, lim = innerHeight * 0.92;
+    let g = TG.done + (TG.fwd ? 1 : 0); while (g > 0 && T.A[g].y + top > lim) g--;
+    return g;
+  }
+  // Deshace hasta el ancla g: el trazo se recoge con la pluma encima, hacia atrás y rápido
+  function retract(g) {
+    if (TG.tl) { TG.tl.kill(); TG.tl = null; }
+    if (TG.fwd) { const b = T.A[TG.done + 1]; T.band.style.opacity = 0; handlesOf(b, HANDLE, 0); b.el.classList.remove('is-on'); TG.fwd = false; }
+    handlesOf(T.A[TG.done], HANDLE, 0);
+    const to = T.A[g], st = { f: T.frac }, dist = Math.max(0, (st.f - to.f) * T.L);
+    TG.busy = true; TG.back = true;
+    T.A.forEach((a, i) => { if (i <= g) return; if (a.ink) a.ink.classList.remove('is-in'); if (a.end) endCta.classList.remove('is-reached'); });
+    const rest = [to.x + (to.dx || 0) * (g ? HANDLE : 0), to.y + (to.dy || 0) * (g ? HANDLE : 0)], p0 = { x: TG.px, y: TG.py, u: 0 };
+    TG.tl = G.timeline({ onComplete: () => { TG.tl = null; TG.busy = false; TG.back = false; TG.done = g; } })
+      .to(st, { f: to.f, duration: Math.min(0.7, Math.max(0.25, dist / 1500)), ease: 'power2.inOut', onUpdate: () => {
+        lineTo(st.f);
+        T.A.forEach((a, i) => { if (i > g && a.f > st.f + 0.0005) a.el.classList.remove('is-on', 'is-lit'); });
+        const p = T.line.getPointAtLength(T.L * st.f); penAt(p.x, p.y, 1);
+      } })
+      // la pluma vuelve a tomar el manejador del ancla en la que quedó
+      .add(() => { p0.x = TG.px; p0.y = TG.py; })
+      .to(p0, { u: 1, duration: 0.2, ease: 'power2.out', onUpdate: () => penAt(p0.x + (rest[0] - p0.x) * p0.u, p0.y + (rest[1] - p0.y) * p0.u, 1) })
+      .add(() => handlesOf(to, HANDLE, g ? 1 : 0), '<');
+  }
   function mobTick() {
     if (!T.live) return;
-    if (T.pen && !T.pen.classList.contains('is-on')) T.pen.classList.add('is-on');
+    // En el teléfono la pluma espera junto al botón de la portada; en el computador aparece con su primer gesto
+    if (T.pen) T.pen.classList.toggle('is-on', T.phone || TG.done > 0 || !!TG.tl);
+    if (!TG.back) { const g = mobBack(); if (g < TG.done + (TG.fwd ? 1 : 0)) { retract(g); return; } }
     const goal = mobGoal(), pend = goal - TG.done;
     // con trabajo acumulado acelera un poco, nunca como un salto
     TG.speed = pend > 1 ? Math.min(2.2, 1 + (pend - 1) * 0.45) : 1;

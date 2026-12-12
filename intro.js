@@ -15,12 +15,15 @@ window.Intro = (() => {
     cocolution: ['letras', 'coco-1', 'coco-2', 'lema', 'punto-1', 'punto-2', 'punto-3'],
     nationals: ['patrocinadores', 'titulo', 'figura', 'iconos', 'banda'],
     jinetes: ['marca', 'titulo', 'lineas', 'info', 'fecha', 'cierre'],
-    lusso: ['modelo', 'titulo', 'ficha', 'colchon'],
+    // Lusso: la portada del catálogo; sus capas son páginas reales del mismo catálogo (de la más profunda a la de encima)
+    lusso: ['catalogo-07', 'catalogo-08', 'catalogo-13', 'catalogo-17', 'catalogo-18', 'catalogo-20', 'catalogo-22', 'catalogo-24', 'catalogo-30', 'catalogo-32', 'catalogo-35', 'catalogo-36'],
     luna: ['florero', 'logo', 'titulo', 'especial', 'copy'],
     rave: ['rayo-izq', 'rayo-der', 'botella', 'texto-izq', 'texto-der'],
   };
-  const SIZE = { qubik: [1600, 902], minecode: [1600, 1200], cocolution: [1600, 1237], nationals: [1080, 1350], jinetes: [1414, 2000], lusso: [1080, 1350], luna: [1080, 1350], rave: [1600, 1089] };
+  const SIZE = { qubik: [1600, 902], minecode: [1600, 1200], cocolution: [1600, 1237], nationals: [1080, 1350], jinetes: [1414, 2000], lusso: [1080, 1920], luna: [1080, 1350], rave: [1600, 1089] };
   const blurIn = { autoAlpha: 1, filter: 'blur(0px)' };
+  // Proyectos cuyas capas no salen de un recorte sino de piezas del propio proyecto
+  const SRC = { lusso: { bg: 'assets/img/catalogo-01-1600.jpg', layer: (n) => `assets/img/${n}-800.jpg` } };
 
   // Herramientas de dibujo sobre la pieza, en px de la imagen original
   function kit(cam, W, H, frame) {
@@ -300,41 +303,40 @@ window.Intro = (() => {
       return 3.25;
     },
 
-    /* Zulher / Lusso · «una ficha que ubica medidas, colores y garantía siempre en el mismo lugar».
-       La pieza empieza como su plantilla: los marcadores de posición se trazan con su nombre. Se llenan en orden;
-       el colchón cae en el marcador de la foto y con el golpe entra la ficha. */
-    lusso({ tl, q, K }) {
-      const { s, stroke, draw, label, k } = K;
-      const modelo = q('modelo'), titulo = q('titulo'), ficha = q('ficha'), colchon = q('colchon'), cream = '#f6e6cf';
-      G.set([modelo, titulo, ficha, colchon], { autoAlpha: 0 });
-      const box = ([x0, y0, x1, y1], name) => {
-        const r = 16, g = s('g');
-        const p = stroke(`M${x0 + r},${y0} H${x1 - r} Q${x1},${y0} ${x1},${y0 + r} V${y1 - r} Q${x1},${y1} ${x1 - r},${y1} H${x0 + r} Q${x0},${y1} ${x0},${y1 - r} V${y0 + r} Q${x0},${y0} ${x0 + r},${y0} Z`, 1.4, cream, g);
-        const t = label(x0 + 7 * k, y0 + 16 * k, name, 10, cream, g);
-        G.set(t, { autoAlpha: 0 });
-        return { g, p, t };
-      };
-      const B = [box([96, 106, 516, 186], 'MODELO'), box([86, 190, 1020, 334], 'TÍTULO'), box([92, 350, 596, 618], 'FICHA TÉCNICA'), box([622, 360, 1024, 882], 'FOTO DEL PRODUCTO')];
-      const X = stroke('M622,360 L1024,882 M1024,360 L622,882', 1.1, 'rgba(246,230,207,.7)', B[3].g);
-      B.forEach((b, i) => { draw(tl, b.p, 0.55, 0.15 + i * 0.11); tl.to(b.t, { autoAlpha: 0.8, duration: 0.25 }, 0.5 + i * 0.11); });
-      draw(tl, X, 0.45, 0.7);
-      // Se llena: título y modelo ocupan su lugar
-      tl.to(B[1].g, { autoAlpha: 0, duration: 0.2 }, 1.05)
-        .fromTo(titulo, { autoAlpha: 0, scale: 1.04, filter: 'blur(8px)' }, { ...blurIn, scale: 1, duration: 0.42, ease: 'power3.out' }, 1.05)
-        .to(B[0].g, { autoAlpha: 0, duration: 0.2 }, 1.2)
-        .fromTo(modelo, { autoAlpha: 0, filter: 'blur(8px)' }, { ...blurIn, duration: 0.36 }, 1.2);
-      // La foto: la cruz se recoge, el colchón cae y aplasta su marcador
-      const T = 1.88;
-      tl.to(X, { scale: 0, svgOrigin: '823 621', duration: 0.22, ease: 'power2.in' }, 1.38)
-        .to(B[3].t, { autoAlpha: 0, duration: 0.15 }, 1.38)
-        .fromTo(colchon, { autoAlpha: 1, yPercent: -38 }, { yPercent: 0, duration: 0.45, ease: 'power3.in', immediateRender: false }, T - 0.45)
-        .to(colchon, { scaleY: 0.93, scaleX: 1.025, transformOrigin: '76% 64.9%', duration: 0.1, ease: 'power2.out' }, T)
-        .to(colchon, { scaleY: 1, scaleX: 1, duration: 0.45, ease: 'back.out(2.2)' }, T + 0.1)
-        .to(B[3].g, { autoAlpha: 0, duration: 0.15 }, T)
-        // con el golpe entra la ficha
-        .to(B[2].g, { autoAlpha: 0, duration: 0.2 }, T)
-        .fromTo(ficha, { autoAlpha: 0, xPercent: -5, filter: 'blur(6px)' }, { ...blurIn, xPercent: 0, duration: 0.6, ease: 'expo.out' }, T);
-      return T + 0.75;
+    /* Zulher / Lusso · «toda la línea de productos, en el celular del cliente».
+       El catálogo se recorre como en el teléfono: las páginas de producto pasan con el dedo, rápido al principio
+       y cada vez más despacio, hasta llegar a la portada, que está en penumbra. Pausa. Se encienden las dos
+       lámparas, la habitación se ilumina y una luz recorre el título dorado. */
+    lusso({ tl, q, cam, bg, K }) {
+      const { div, pc, W, H } = K;
+      const pages = L.lusso.map(q).reverse(); // la de encima primero
+      G.set(bg, { filter: 'brightness(0.42) saturate(0.8)' });
+      // Recorrido: intervalos que se acortan y luego se alargan (el gesto acelera y frena)
+      const n = pages.length;
+      let t = 0.15;
+      pages.forEach((p, i) => {
+        const u = i / (n - 1), gap = 0.07 + 0.2 * Math.pow(Math.abs(u - 0.35) / 0.65, 2) + (i === n - 1 ? 0.12 : 0);
+        tl.to(p, { yPercent: -100, duration: 0.3 + 0.25 * Math.max(0, u - 0.6), ease: 'power3.inOut' }, t);
+        t += gap;
+      });
+      // Llega a la portada en penumbra; una pausa antes de encender
+      const T = t + 0.45;
+      const lamps = [[81, 482], [1002, 482]].map(([x, y]) => div('lamp', x, y));
+      lamps.forEach((l, i) => tl.fromTo(l, { autoAlpha: 0 }, { keyframes: [{ autoAlpha: 1, duration: 0.05 }, { autoAlpha: 0.2, duration: 0.07 }, { autoAlpha: 1, duration: 0.09 }], ease: 'none' }, T + i * 0.12));
+      tl.to(bg, { filter: 'brightness(1) saturate(1)', duration: 0.75, ease: 'power2.out' }, T + 0.12)
+        .to(cam, { scale: 1.035, transformOrigin: '50% 40%', duration: 0.12, ease: 'power2.out' }, T + 0.12)
+        .to(cam, { scale: 1, duration: 0.9, ease: 'power3.out' }, T + 0.24);
+      // Una luz recorre el título dorado (copia recortada del título, más clara, enmascarada por una banda)
+      const ti = bg.cloneNode(); ti.classList.add('shine');
+      const [x0, y0, x1, y1] = [120, 140, 960, 390];
+      ti.style.clipPath = `inset(${pc(y0, H)} ${pc(W - x1, W)} ${pc(H - y1, H)} ${pc(x0, W)})`;
+      cam.append(ti);
+      G.set(ti, { autoAlpha: 0, '--m': '4%' });
+      tl.set(ti, { autoAlpha: 1 }, T + 0.5)
+        .to(ti, { '--m': '98%', duration: 0.85, ease: 'power2.inOut' }, T + 0.5)
+        .to(ti, { autoAlpha: 0, duration: 0.2 }, T + 1.3)
+        .to(lamps, { autoAlpha: 0, duration: 0.5 }, T + 1.1);
+      return T + 1.5;
     },
 
     /* Luna Gelato · la luna se vuelve el helado.
@@ -466,8 +468,9 @@ window.Intro = (() => {
     const lay = document.createElement('span'), cam = document.createElement('span');
     lay.className = 'lay'; lay.setAttribute('aria-hidden', 'true'); cam.className = 'cam'; lay.append(cam);
     const mk = (src) => { const i = new Image(); i.alt = ''; i.decoding = 'async'; i.src = src; cam.append(i); return i; };
-    const bg = mk(`${B}${key}/fondo.jpg`);
-    const map = {}; L[key].forEach((n) => { map[n] = mk(`${B}${key}/${n}.png`); });
+    const src = SRC[key];
+    const bg = mk(src ? src.bg : `${B}${key}/fondo.jpg`);
+    const map = {}; L[key].forEach((n) => { map[n] = mk(src ? src.layer(n) : `${B}${key}/${n}.png`); });
     frame.append(lay);
     const imgs = [...cam.querySelectorAll('img')];
     // Lista cuando todas las capas se pueden pintar (si alguna falla, se queda la imagen original)

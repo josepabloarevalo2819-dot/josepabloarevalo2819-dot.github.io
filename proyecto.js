@@ -60,7 +60,8 @@
     return `<div class="block-head"><div class="bh-title"><p class="kicker" data-a="fade"><span>${String(++heads).padStart(2, '0')}</span>${n ? `${n} ${s.type === 'catalog' ? 'páginas' : n === 1 ? 'pieza' : 'piezas'}` : ''}</p><h2 data-a="lines">${s.title}</h2></div>${s.text ? `<p class="deck" data-a="fill">${s.text}</p>` : ''}</div>`;
   };
   const SECTION = {
-    text: (s) => `<section class="block reto" data-sec><div class="wrap"><p class="eyebrow" data-a="fade">${s.label}</p><p data-a="fill">${s.text}</p></div></section>`,
+    // Concepto: la idea como titular (lo que se recuerda) y, a su lado, el porqué en cuerpo de lectura
+    text: (s) => `<section class="block reto" data-sec><div class="wrap"><div class="reto-head"><p class="rot" data-a="fade">${s.label}</p>${s.head ? `<h2 class="reto-title" data-a="up">${s.head}</h2>` : ''}</div><p class="reto-text" data-a="fill">${s.text}</p></div></section>`,
     reel: (s) => `<section class="block campaign"><div class="wrap" data-sec>${head(s)}</div>
       <div class="reel" data-reel><div class="reel-stage"><div class="reel-track" id="reel-${++reels}" tabindex="0" role="group" aria-label="${s.title}: ${s.items.length} piezas, desliza o usa las flechas">${s.items.map(([f, cap]) => fig(f, cap, SIZES.reel)).join('')}</div>
       ${reelBtns()}</div>${reelNav(s.items.length)}</div></section>`,
@@ -87,7 +88,7 @@
       <div class="pc-text">
         <p class="eyebrow" data-h="fade">${idea.name} · ${p.tipo}</p>
         <h1>${p.name}</h1>
-        <p class="lead" data-h="up">${c.lead}</p>
+        <div class="brief" data-h="up"><p class="rot">El encargo</p><p class="lead">${c.lead}</p></div>
         <dl class="meta">${c.meta.map(([t, d]) => `<div data-h="up"><dt>${t}</dt><dd>${d}</dd></div>`).join('')}</dl>
       </div>
       <figure class="piece hero-piece"><button class="zoom" type="button" aria-label="Ver en grande: ${c.hero[1]}">${frame(c.hero[0], pic(c.hero[0], c.hero[1], c.heroWide ? SIZES.wide : '(min-width: 1100px) 520px, 100vw', false))}</button></figure>
@@ -305,8 +306,8 @@
     };
     // Portada: se devuelve; la llama la entrada de la portada cuando termina (ver abajo)
     const hz = main.querySelector('.hero-piece .zoom'), heroRun = hz ? select(hz, 0) : null;
-    // Cada sección: la primera pieza, al llegar a ella
-    main.querySelectorAll('.block').forEach((sec) => {
+    // Una sola vez por trabajo: en la portada. Solo si el trabajo no tiene portada, en la primera pieza de la página.
+    if (!heroRun) [...main.querySelectorAll('.block')].filter((sec) => sec.querySelector('.zoom')).slice(0, 1).forEach((sec) => {
       const z = sec.querySelector('.zoom'); if (!z) return;
       const r = select(z, 0.15); if (!r) return;
       // En el celular espera a que la pieza esté casi entera a la vista: así se ve el gesto completo

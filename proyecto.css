@@ -11,14 +11,21 @@ body { background: var(--pbg, var(--ink)); }
 .back-link:hover svg { transform: translateX(-5px); }
 
 .wrap { max-width: 1440px; margin: 0 auto; padding: 0 48px; }
-.pc-hero { position: relative; padding: 150px 0 110px; overflow: hidden; }
-.pc-hero .wrap { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 72px; align-items: center; }
-.pc-hero h1 { font: 700 clamp(64px, 7.4vw, 128px)/.9 var(--font); font-stretch: 92%; letter-spacing: -.035em; margin: 26px 0 30px; text-wrap: balance; }
-.pc-hero .lead { max-width: 560px; margin: 0 0 44px; font-size: clamp(20px, 1.7vw, 25px); line-height: 1.35; font-weight: 500; letter-spacing: -.012em; color: inherit; text-wrap: pretty; }
-.meta { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 32px; margin: 0; }
-.meta div { padding-top: 16px; border-top: 1px solid var(--hair); }
-.meta dt { font-size: 14px; color: var(--muted); margin-bottom: 6px; }
-.meta dd { margin: 0; font-size: 16px; font-weight: 500; line-height: 1.35; }
+/* Escala tipográfica de la página (de mayor a menor): título 128 · titular de sección 74 · concepto 54 ·
+   encargo 24 · cuerpo 19 · dato 16 · rótulo 12 en versalitas. Cada nivel cambia de tamaño Y de peso o color. */
+.pc-hero { position: relative; padding: 124px 0 88px; overflow: hidden; }
+.pc-hero .wrap { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 80px; align-items: start; }
+.pc-hero .pc-text { padding-top: 24px; }
+.pc-hero h1 { font: 700 clamp(64px, 7.4vw, 128px)/.9 var(--font); font-stretch: 92%; letter-spacing: -.035em; margin: 18px 0 44px; text-wrap: balance; }
+/* El encargo: qué necesitaba el cliente (lo que la pieza no cuenta) */
+.brief { max-width: 34em; margin: 0 0 40px; }
+.rot { margin: 0 0 14px; font: 600 12px/1.2 var(--font); letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+.pc-hero .lead { margin: 0; font-size: clamp(20px, 1.55vw, 24px); line-height: 1.42; font-weight: 500; letter-spacing: -.01em; color: inherit; text-wrap: pretty; }
+/* Ficha técnica: rótulo a la izquierda, dato a la derecha, como una hoja de especificaciones */
+.meta { display: grid; grid-template-columns: minmax(0, 1fr); max-width: 34em; margin: 0; border-bottom: 1px solid var(--hair); }
+.meta div { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: 16px; align-items: baseline; padding: 15px 0; border-top: 1px solid var(--hair); }
+.meta dt { margin: 0; font: 600 12px/1.5 var(--font); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.meta dd { margin: 0; font-size: 16px; font-weight: 500; line-height: 1.4; }
 
 /* Pieza: proporción original, sin recorte */
 .piece { margin: 0; }
@@ -39,29 +46,35 @@ body { background: var(--pbg, var(--ink)); }
   .grid .frame, .cat .frame { transition: filter .45s var(--ease), box-shadow .45s var(--ease); }
 }
 .piece img { width: 100%; height: auto; }
-.pc-hero .piece { justify-self: end; width: min(100%, 520px); }
+.pc-hero .piece { justify-self: end; width: min(100%, 560px); }
+/* La portada vertical cabe entera en la primera pantalla, bajo la barra */
+@media (min-width: 1100px) { .pc-hero:not(.is-wide) .piece .frame { width: min(100%, calc((100svh - 150px) * var(--r, 1))); margin-left: auto; } }
 
 .stats { border-block: 1px solid var(--hair); }
 .stats .wrap { display: grid; grid-template-columns: repeat(3, 1fr); }
-.stat { padding: 48px 0; }
+.stat { padding: 40px 0; }
 .stat + .stat { padding-left: 40px; border-left: 1px solid var(--hair); }
 .stat b { display: block; font: 700 clamp(60px, 6.4vw, 104px)/.92 var(--font); font-stretch: 92%; letter-spacing: -.035em; color: var(--accent); font-variant-numeric: tabular-nums; }
 .stat span { display: block; margin-top: 12px; font-size: 16px; color: var(--soft); }
 
-.block { padding: 128px 0; }
+.block { padding: 104px 0; }
 /* Encabezado de sección: el título y su texto van juntos, sin un hueco en medio. El texto se apoya en la
    última línea del título, en un cuerpo grande y claro: se lee como la segunda voz del título, no como una nota. */
-.block-head { display: grid; grid-template-columns: minmax(0, max-content) minmax(300px, 460px); gap: 28px 56px; align-items: end; justify-content: start; margin-bottom: 56px; }
+.block-head { display: grid; grid-template-columns: minmax(0, max-content) minmax(300px, 440px); gap: 28px 64px; align-items: end; justify-content: start; margin-bottom: 44px; }
 .bh-title { max-width: 19ch; font-size: clamp(42px, 4.4vw, 74px); } /* el título ocupa una o dos líneas, nunca tres */
 .block-head h2 { font: 700 1em/.94 var(--font); font-stretch: 94%; letter-spacing: -.03em; margin: 0; text-wrap: balance; }
 .kicker { display: flex; align-items: center; gap: 12px; margin: 0 0 20px; font: 500 15px/1.3 var(--font); color: var(--muted); font-variant-numeric: tabular-nums; }
 .kicker span { font-weight: 600; color: var(--accent); }
 .kicker span::after { content: ""; display: inline-block; width: 28px; height: 1px; margin-left: 12px; vertical-align: middle; background: currentColor; opacity: .6; }
-.block-head .deck { position: relative; margin: 0 0 .35em; padding-top: 22px; font-size: clamp(19px, 1.45vw, 23px); line-height: 1.38; font-weight: 500; letter-spacing: -.01em; color: inherit; text-wrap: pretty; }
+/* El texto de la sección es cuerpo de lectura (no compite con el titular): más chico, más suelto, en gris claro */
+.block-head .deck { position: relative; margin: 0 0 .3em; padding-top: 20px; font-size: clamp(17px, 1.25vw, 19px); line-height: 1.55; font-weight: 400; color: var(--soft); text-wrap: pretty; }
 .block-head .deck::before { content: ""; position: absolute; left: 0; top: 0; width: 40px; height: 2px; background: var(--accent); }
-.reto p[data-a="fill"] { margin: 0; font-size: clamp(28px, 3vw, 46px); line-height: 1.18; font-weight: 500; letter-spacing: -.025em; max-width: 1100px; text-wrap: pretty; }
-.reto .wrap { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); gap: 48px; align-items: start; }
-.reto .eyebrow { padding-top: .75em; }
+/* Concepto: la idea en un titular y, a su lado, por qué funciona */
+.reto { padding: 112px 0; border-top: 1px solid var(--hair); }
+.reto .wrap { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 28px 80px; align-items: end; }
+.reto-title { margin: 18px 0 0; font: 700 clamp(38px, 3.5vw, 56px)/1 var(--font); font-stretch: 94%; letter-spacing: -.03em; text-wrap: balance; }
+.reto-text { margin: 0; padding-bottom: .25em; max-width: 34em; font-size: clamp(17px, 1.25vw, 19px); line-height: 1.6; color: var(--soft); text-wrap: pretty; }
+.stats + .reto { border-top: 0; }
 
 /* Campaña: fila horizontal que avanza con el scroll */
 /* Sin movimiento (o en celular) la fila se desliza sola con el dedo, la rueda o las flechas.
@@ -121,12 +134,15 @@ body.light .reel-count b { color: var(--ink); }
 .block + .block:not(.notes-block) { padding-top: 40px; }
 
 /* Portada ancha: texto arriba, pieza horizontal a todo el ancho */
-.pc-hero.is-wide .wrap { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: end; row-gap: 72px; }
+.pc-hero.is-wide .wrap { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); align-items: end; row-gap: 48px; }
 .pc-hero.is-wide .pc-text { display: contents; }
 .pc-hero.is-wide .eyebrow, .pc-hero.is-wide h1 { grid-column: 1; }
-.pc-hero.is-wide .eyebrow { align-self: end; margin-bottom: -40px; }
-.pc-hero.is-wide .lead { grid-column: 2; grid-row: 2; align-self: end; margin-bottom: 30px; }
-.pc-hero.is-wide .meta { grid-column: 1 / -1; grid-row: 3; }
+.pc-hero.is-wide .eyebrow { align-self: end; margin-bottom: -30px; }
+.pc-hero.is-wide h1 { margin-bottom: 0; }
+.pc-hero.is-wide .brief { grid-column: 2; grid-row: 2; align-self: end; margin: 0 0 .5em; }
+/* En la portada ancha la ficha va en una fila de tres, bajo el encargo */
+.pc-hero.is-wide .meta { grid-column: 1 / -1; grid-row: 3; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 40px; max-width: none; border-bottom: 0; }
+.pc-hero.is-wide .meta div { grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .pc-hero.is-wide .piece { grid-column: 1 / -1; grid-row: 4; justify-self: stretch; width: 100%; }
 
 /* Proyectos con fondo claro */
@@ -141,7 +157,7 @@ body.light .eyebrow, body.light .notes h3, body.light .kicker span { color: colo
 body.light .piece .frame { box-shadow: 0 40px 80px -40px rgba(14, 14, 20, .4); }
 
 /* Siguiente proyecto: su nombre y su pieza principal, completa. Toda la franja es el enlace */
-.next { display: block; padding: 120px 0 130px; border-top: 1px solid var(--hair); }
+.next { display: block; padding: 96px 0 104px; border-top: 1px solid var(--hair); }
 .next .wrap { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 72px; align-items: center; }
 .next small { font-size: 15px; color: var(--muted); }
 .next strong { display: block; margin-top: 16px; font: 700 clamp(56px, 7vw, 120px)/.9 var(--font); font-stretch: 92%; letter-spacing: -.035em; transition: color .4s; }
@@ -188,6 +204,9 @@ body.light .piece .frame { box-shadow: 0 40px 80px -40px rgba(14, 14, 20, .4); }
 .lay .glow { width: 150%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; mix-blend-mode: screen;
   background: radial-gradient(closest-side, rgba(255,250,235,.95), rgba(255,236,200,.42) 12%, rgba(255,170,140,.14) 38%, transparent 70%); }
 .lay .flash { inset: 0; background: #e8ffe0; mix-blend-mode: screen; }
+.lay .lamp { width: 30%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; mix-blend-mode: screen;
+  background: radial-gradient(closest-side, rgba(255,240,205,.95), rgba(255,206,140,.38) 26%, rgba(255,170,90,.1) 60%, transparent 100%); }
+.frame .lay img.shine { filter: brightness(1.75) saturate(1.1); -webkit-mask-image: linear-gradient(105deg, transparent calc(var(--m, 0%) - 14%), #000 var(--m, 0%), transparent calc(var(--m, 0%) + 14%)); mask-image: linear-gradient(105deg, transparent calc(var(--m, 0%) - 14%), #000 var(--m, 0%), transparent calc(var(--m, 0%) + 14%)); }
 /* La frase clave de cada texto, seleccionada al leerla */
 .reto mark, .deck mark { --sel: 0%; color: inherit; background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 34%, transparent) var(--sel), transparent var(--sel)); -webkit-box-decoration-break: clone; box-decoration-break: clone; padding: 0 .08em; border-radius: 2px; }
 .no-js .reto mark, .reduce .reto mark { --sel: 100%; }
@@ -218,7 +237,7 @@ body.light .lb { color: var(--ink); }
 
 html { scroll-padding-top: 96px; } /* el foco y los anclajes no quedan bajo la barra fija (UI UX Pro Max: focus-not-obscured) */
 
-.closer { padding: 130px 0 140px; border-top: 1px solid var(--hair); }
+.closer { padding: 104px 0 112px; border-top: 1px solid var(--hair); }
 .closer h2 { font: 700 clamp(44px, 5vw, 84px)/.94 var(--font); font-stretch: 94%; letter-spacing: -.03em; margin: 0 0 36px; max-width: 1200px; text-wrap: balance; }
 .closer .actions { display: flex; flex-wrap: wrap; gap: 16px 20px; }
 
@@ -249,8 +268,10 @@ main { overflow-x: clip; } /* el cursor de selección espera fuera de la pieza: 
   .stat + .stat { padding-left: 0; border-left: 0; border-top: 1px solid var(--hair); }
   .block { padding: 88px 0; }
   .block-head { margin-bottom: 40px; }
-  .reto .wrap { grid-template-columns: 1fr; gap: 18px; }
-  .reto .eyebrow { padding-top: 0; }
+  .reto { padding: 64px 0 72px; }
+  .reto .wrap { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .reto-title { font-size: clamp(27px, 7.4vw, 34px); line-height: 1.05; }
+  .reto-text { font-size: 17px; }
   .reel { --edge: 20px; }
   .reel-track { gap: 16px; }
   .reel .piece { width: 76vw; scroll-snap-align: center; }
@@ -290,18 +311,21 @@ main { overflow-x: clip; } /* el cursor de selección espera fuera de la pieza: 
    cada sección lleva su número grande calado y las cuadrículas abren con una pieza protagonista. */
 @media (max-width: 1099px) {
   /* Portada: título, la pieza de borde a borde y después el texto */
-  .pc-hero { padding-top: 96px; }
+  .pc-hero { padding-top: 96px; padding-bottom: 48px; }
   .pc-hero .wrap, .pc-hero.is-wide .wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
   .pc-hero .pc-text, .pc-hero.is-wide .pc-text { display: contents; }
-  .pc-hero.is-wide .eyebrow, .pc-hero.is-wide h1, .pc-hero.is-wide .lead, .pc-hero.is-wide .meta, .pc-hero.is-wide .piece { grid-column: 1; grid-row: auto; align-self: auto; }
-  .pc-hero .eyebrow { order: 1; margin: 0; }
-  .pc-hero h1 { order: 2; margin: 14px 0 28px; }
+  .pc-hero .pc-text { padding-top: 0; }
+  .pc-hero.is-wide .eyebrow, .pc-hero.is-wide h1, .pc-hero.is-wide .brief, .pc-hero.is-wide .meta, .pc-hero.is-wide .piece { grid-column: 1; grid-row: auto; align-self: auto; }
+  .pc-hero .eyebrow, .pc-hero.is-wide .eyebrow { order: 1; margin: 0; }
+  .pc-hero h1, .pc-hero.is-wide h1 { order: 2; margin: 14px 0 28px; }
   .pc-hero .piece, .pc-hero.is-wide .piece { order: 3; width: calc(100% + 40px); margin: 0 -20px; justify-self: stretch; }
   .pc-hero .piece .frame, .pc-hero .piece .zoom { border-radius: 0; }
-  .pc-hero .lead, .pc-hero.is-wide .lead { order: 4; position: relative; margin: 34px 0 30px; padding-left: 18px; font-size: 20px; }
-  .pc-hero .lead::before { content: ""; position: absolute; left: 0; top: .2em; bottom: .2em; width: 2px; background: var(--accent); }
-  .pc-hero .meta, .pc-hero.is-wide .meta { order: 5; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; }
-  .meta div:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .pc-hero .brief, .pc-hero.is-wide .brief { order: 4; position: relative; margin: 32px 0 28px; padding-left: 18px; }
+  .pc-hero .brief::before { content: ""; position: absolute; left: 0; top: 0; bottom: .2em; width: 2px; background: var(--accent); }
+  .pc-hero .lead { font-size: 19px; }
+  .pc-hero .meta, .pc-hero.is-wide .meta { order: 5; grid-template-columns: minmax(0, 1fr); gap: 0; border-bottom: 1px solid var(--hair); }
+  .pc-hero .meta div, .pc-hero.is-wide .meta div { grid-template-columns: 6.6rem minmax(0, 1fr); gap: 12px; padding: 13px 0; }
+  .meta dt { font-size: 11px; }
   .meta dd { font-size: 15px; }
 
   /* Cifras en escalera: cada una baja y se corre a la derecha, se leen como un recorrido */
