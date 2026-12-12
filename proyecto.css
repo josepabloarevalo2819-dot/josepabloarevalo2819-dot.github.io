@@ -13,26 +13,26 @@ body { background: var(--pbg, var(--ink)); }
 .wrap { max-width: 1440px; margin: 0 auto; padding: 0 48px; }
 /* Retícula de la página: 12 columnas, márgenes de 48 px, medianil de 24 px. Todo arranca en una línea de
    la retícula; nada se monta sobre la obra.
-   Escala: nombre (llena su columna, hasta 150) · idea 76 · sala 64 · frase 26 · encargo 24 · cuerpo 19 ·
-   dato 15 · rótulo 12 en versalitas. */
-.rot { margin: 0; font: 600 12px/1.2 var(--font); letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+   Escala: nombre (llena su columna, hasta 150–180) · idea 76 · sala 60 · fila 44 · frase 30 · encargo 28 ·
+   cuerpo 20 · dato 19 · rótulo 13 en versalitas. Nada de lectura por debajo de 18 px en escritorio. */
+.rot { margin: 0; font: 600 13px/1.2 var(--font); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
 
 /* Portada vertical: la pieza a toda la altura de la pantalla; a su lado, un bloque del mismo alto con el
    nombre arriba y la ficha abajo, alineada con el borde inferior de la pieza. */
 .pc-hero { position: relative; padding: 112px 0 80px; overflow: hidden; }
 .pc-hero .wrap { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: clamp(48px, 5.5vw, 96px); align-items: stretch; }
 .pc-hero .hero-piece { grid-column: 1; grid-row: 1; }
-.pc-hero .pc-text { grid-column: 2; grid-row: 1; display: flex; flex-direction: column; max-width: 680px; }
+.pc-hero .pc-text { grid-column: 2; grid-row: 1; display: flex; flex-direction: column; justify-content: center; max-width: 700px; }
 .pc-name { container-type: inline-size; }
 .pc-name .eyebrow { margin: 0 0 20px; }
 .pc-hero h1 { margin: 0; font: 700 clamp(44px, calc(100cqi / (var(--lc, 10) * .47)), 150px)/.9 var(--font); font-stretch: 92%; letter-spacing: -.04em; text-wrap: balance; }
-.pc-line { margin: 28px 0 0; max-width: 20em; font-size: clamp(20px, 1.7vw, 26px); line-height: 1.28; font-weight: 500; letter-spacing: -.012em; color: var(--soft); text-wrap: balance; }
+.pc-line { margin: 32px 0 0; max-width: 18em; font-size: clamp(22px, 2.05vw, 30px); line-height: 1.22; font-weight: 600; letter-spacing: -.015em; text-wrap: balance; }
 /* Ficha técnica: filas con línea fina, rótulo a la izquierda y dato a la derecha */
-.meta { margin: auto 0 0; padding-top: 40px; }
-.meta div { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: 16px; align-items: baseline; padding: 13px 0; border-top: 1px solid var(--hair); }
+.meta { margin: 48px 0 0; }
+.meta div { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); gap: 20px; align-items: baseline; padding: 16px 0; border-top: 1px solid var(--hair); }
 .meta div:last-child { border-bottom: 1px solid var(--hair); }
-.meta dt { margin: 0; font: 600 11px/1.4 var(--font); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
-.meta dd { margin: 0; font-size: 15px; font-weight: 500; line-height: 1.4; }
+.meta dt { margin: 0; font: 600 13px/1.4 var(--font); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.meta dd { margin: 0; font-size: clamp(17px, 1.3vw, 19px); font-weight: 500; line-height: 1.4; }
 /* Pieza: proporción original, sin recorte */
 .piece { margin: 0; }
 /* Marco: recorta la imagen mientras se descubre (máscara + acercamiento interno). En reposo la pieza se ve completa */
@@ -53,7 +53,10 @@ body { background: var(--pbg, var(--ink)); }
 }
 .piece img { width: 100%; height: auto; }
 /* La portada vertical cabe entera en la primera pantalla, bajo la barra, y no pasa de la mitad del ancho */
-@media (min-width: 1100px) { .pc-hero:not(.is-wide) .hero-piece .frame { width: min(46vw, calc((100svh - 192px) * var(--r, 1))); } }
+@media (min-width: 1100px) {
+  .pc-hero:not(.is-wide) .hero-piece .frame { width: min(46vw, calc((100svh - 192px) * var(--r, 1))); }
+  .pc-hero.is-land .hero-piece .frame { width: min(56vw, calc((100svh - 192px) * var(--r, 1))); }
+}
 
 .stats { border-block: 1px solid var(--hair); }
 .stats .wrap { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
@@ -66,24 +69,25 @@ body { background: var(--pbg, var(--ink)); }
 /* Encabezado de sección sobre la retícula: título en las columnas 1–4, texto desde la 5, línea fina arriba */
 .block-head { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; align-items: start; padding-top: 28px; border-top: 1px solid var(--hair); margin-bottom: 48px; }
 .block-head .bh-title { grid-column: 1 / span 4; padding-right: 24px; }
-.block-head .deck { grid-column: 5 / span 6; margin: 0; padding-top: 0; }
+.block-head .deck { grid-column: 5 / span 7; margin: 0; padding-top: .35em; }
 .block-head .deck::before { content: none; }
 .bh-title { font-size: clamp(36px, 3.6vw, 60px); } /* el título ocupa una o dos líneas, nunca tres */
 .block-head h2 { font: 700 1em/.94 var(--font); font-stretch: 94%; letter-spacing: -.03em; margin: 0; text-wrap: balance; }
 /* El texto de la sección es cuerpo de lectura (no compite con el titular): más chico, más suelto, en gris claro */
-.deck { position: relative; margin: 0 0 .3em; padding-top: 20px; font-size: clamp(17px, 1.25vw, 19px); line-height: 1.55; font-weight: 400; color: var(--soft); text-wrap: pretty; }
+.deck { position: relative; margin: 0 0 .3em; padding-top: 20px; font-size: clamp(18px, 1.4vw, 21px); line-height: 1.55; font-weight: 400; color: var(--soft); text-wrap: pretty; }
 .deck::before { content: ""; position: absolute; left: 0; top: 0; width: 40px; height: 2px; background: var(--accent); }
 
 /* El encargo y la idea, como filas de una ficha: el rótulo cuelga en las columnas 1–4 y el contenido
    arranca en la 5, la misma línea que los textos de las salas. Una línea fina abre cada fila. */
 .story { padding: 112px 0 104px; }
-.story .row { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; padding-top: 28px; border-top: 1px solid var(--hair); }
-.story .row + .row { margin-top: 88px; }
-.story .row > .rot { grid-column: 1 / span 4; padding-top: .5em; }
-.story .lead { grid-column: 5 / span 7; margin: 0; font-size: clamp(20px, 1.65vw, 25px); line-height: 1.42; font-weight: 500; letter-spacing: -.012em; text-wrap: pretty; }
+.story .row { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; padding-top: 32px; border-top: 1px solid var(--hair); }
+.story .row + .row { margin-top: 80px; }
+/* El título de la fila llena su columna: es la entrada de lectura, no una etiqueta escondida */
+.row-title { grid-column: 1 / span 4; margin: 0; padding-right: 24px; font: 700 clamp(32px, 3vw, 44px)/1 var(--font); font-stretch: 94%; letter-spacing: -.025em; color: var(--accent); }
+.story .lead { grid-column: 5 / span 8; margin: 0; font-size: clamp(22px, 1.95vw, 28px); line-height: 1.38; font-weight: 500; letter-spacing: -.014em; text-wrap: pretty; }
 .row-body { grid-column: 5 / span 8; }
 .story-head { margin: 0; max-width: 24ch; font: 700 clamp(44px, 4.8vw, 76px)/.96 var(--font); font-stretch: 92%; letter-spacing: -.035em; text-wrap: balance; }
-.story-text { max-width: 34em; margin: 32px 0 0; font-size: clamp(17px, 1.25vw, 19px); line-height: 1.6; color: var(--soft); text-wrap: pretty; }
+.story-text { max-width: 36em; margin: 32px 0 0; font-size: clamp(18px, 1.4vw, 21px); line-height: 1.6; color: var(--soft); text-wrap: pretty; }
 .stats + .story { padding-top: 96px; }
 /* Campaña: fila horizontal que avanza con el scroll */
 /* Sin movimiento (o en celular) la fila se desliza sola con el dedo, la rueda o las flechas.
@@ -149,15 +153,16 @@ body.light .reel-count b { color: var(--ink); }
 
 /* Portada ancha: el nombre y la frase en una fila; debajo, la pieza a todo el ancho del contenido y la
    ficha en tres columnas */
-.pc-hero.is-wide .wrap { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; row-gap: 40px; }
+.pc-hero.is-wide .wrap { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: 48px; row-gap: 40px; }
 .pc-hero.is-wide .pc-text { display: contents; }
-.pc-hero.is-wide .pc-name { grid-column: 1 / span 8; grid-row: 1; }
-.pc-hero.is-wide .pc-line { grid-column: 9 / -1; grid-row: 1; align-self: end; margin: 0 0 .3em; }
+.pc-hero.is-wide .pc-name { grid-column: 1; grid-row: 1; }
+.pc-hero.is-wide h1 { font-size: clamp(44px, calc(100cqi / (var(--lc, 10) * .47)), 184px); }
+.pc-hero.is-wide .pc-line { grid-column: 2; grid-row: 1; align-self: end; margin: 0 0 .35em; }
 .pc-hero.is-wide .hero-piece { grid-column: 1 / -1; grid-row: 2; }
 .pc-hero.is-wide .hero-piece .frame { width: min(100%, calc((100svh - 140px) * var(--r, 1))); }
-.pc-hero.is-wide .meta { grid-column: 1 / -1; grid-row: 3; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 24px; margin: 0; padding: 0; }
+.pc-hero.is-wide .meta { grid-column: 1 / -1; grid-row: 3; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 48px; margin: 8px 0 0; padding: 0; }
 .pc-hero.is-wide .meta div:last-child { border-bottom: 0; }
-.pc-hero.is-wide .meta div { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.pc-hero.is-wide .meta div { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 20px 0 0; }
 
 /* Proyectos con fondo claro */
 body.light { color: var(--ink); --soft: #45454a; --muted: #66666b; --hair: rgba(14, 14, 15, .16); }
@@ -167,7 +172,7 @@ body.light .cta.alt { background: transparent; color: var(--ink); box-shadow: in
 @media (hover: hover) and (pointer: fine) { body.light .cta:hover { color: var(--ink); } body.light .cta.alt:hover { color: var(--ink); } }
 body.light .back-link:hover { color: var(--ink); }
 /* Sobre fondo claro el color del proyecto se oscurece para los textos: así se lee bien (contraste AA) */
-body.light .eyebrow, body.light .rot { color: color-mix(in oklab, var(--accent) 42%, var(--ink)); }
+body.light .eyebrow, body.light .rot, body.light .row-title { color: color-mix(in oklab, var(--accent) 42%, var(--ink)); }
 body.light .piece .frame { box-shadow: 0 40px 80px -40px rgba(14, 14, 20, .4); }
 
 /* Siguiente proyecto: su nombre y su pieza principal, completa. Toda la franja es el enlace */
@@ -285,8 +290,10 @@ main { overflow-x: clip; } /* el cursor de selección espera fuera de la pieza: 
   .pc-hero .piece .zoom { border-radius: 0; }
   .pc-line, .pc-hero.is-wide .pc-line { order: 3; margin: 28px 0 0; font-size: 21px; }
   .meta, .pc-hero.is-wide .meta { order: 4; display: block; margin: 0; padding-top: 28px; }
+  .meta dt { font-size: 12px; }
+  .meta dd { font-size: 16px; }
   .pc-hero.is-wide .meta div:last-child { border-bottom: 1px solid var(--hair); }
-  .meta div, .pc-hero.is-wide .meta div { grid-template-columns: 6.8rem minmax(0, 1fr); gap: 12px; padding: 12px 0; }
+  .meta div, .pc-hero.is-wide .meta div { grid-template-columns: 7.4rem minmax(0, 1fr); gap: 12px; padding: 13px 0; }
   /* Cifras en escalera: cada una baja y se corre a la derecha, se leen como un recorrido */
   .stats { border: 0; padding: 20px 0 8px; }
   .stats .wrap { display: block; }
@@ -300,8 +307,8 @@ main { overflow-x: clip; } /* el cursor de selección espera fuera de la pieza: 
   .story { padding: 72px 0 64px; }
   .story .row { display: block; padding-top: 20px; }
   .story .row + .row { margin-top: 56px; }
-  .story .row > .rot { padding: 0; margin-bottom: 18px; }
-  .story .lead { font-size: 19px; }
+  .row-title { padding: 0; margin-bottom: 18px; font-size: clamp(28px, 8vw, 34px); }
+  .story .lead { font-size: 20px; }
   .story-head { font-size: clamp(34px, 10vw, 48px); line-height: .98; }
   .story-text { margin-top: 22px; font-size: 17px; }
   .block-head { display: block; margin-bottom: 36px; }

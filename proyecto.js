@@ -74,8 +74,8 @@
     /* El encargo y la idea, como filas de una ficha: el rótulo cuelga en las tres primeras columnas y el
        contenido arranca siempre en la cuarta. Una línea fina separa cada fila. */
     text: (s) => `<section class="block story" data-sec><div class="wrap">
-      <div class="row"><p class="rot" data-a="fade">El encargo</p><p class="lead" data-a="fill">${c.lead}</p></div>
-      <div class="row"><p class="rot" data-a="fade">${s.label}</p><div class="row-body">
+      <div class="row"><h2 class="row-title" data-a="up">El encargo</h2><p class="lead" data-a="fill">${c.lead}</p></div>
+      <div class="row"><h2 class="row-title" data-a="up">${s.label}</h2><div class="row-body">
         ${s.head ? `<h2 class="story-head" data-a="up">${s.head}</h2>` : ''}<p class="story-text" data-a="fill">${s.text}</p></div></div>
     </div></section>`,
     reel: (s) => `<section class="block campaign"><div class="wrap" data-sec>${head(s)}</div>
@@ -104,9 +104,14 @@
     // El nombre se dibuja tan grande como quepa en su espacio, en una línea o dos (nunca tres): --lc es la
     // cantidad de letras de su línea más larga (proyecto.css lo divide entre el ancho disponible)
     const lc = (n) => { if (n.length <= 12) return n.length; const w = n.split(' '); let best = n.length; for (let i = 1; i < w.length; i++) best = Math.min(best, Math.max(w.slice(0, i).join(' ').length, w.slice(i).join(' ').length)); return best; };
+    /* La portada se arma según la proporción real de la pieza: muy ancha (≥ 1,6) va a todo el ancho bajo el
+       nombre; horizontal moderada va a la izquierda, más ancha que una vertical; vertical, a la izquierda a la
+       altura de la pantalla. Así la pieza nunca deja media pantalla vacía a su lado. */
+    const [hw, hh] = (window.MEDIDAS || {})[c.hero[0]] || [1, 1], hr = hw / hh;
+    const heroCls = hr >= 1.6 ? ' is-wide' : hr >= 1.15 ? ' is-land' : '';
     main.innerHTML = `
-    <section class="pc-hero${c.heroWide ? ' is-wide' : ''}"><div class="wrap">
-      <figure class="piece hero-piece"><button class="zoom" type="button" aria-label="Ver en grande: ${c.hero[1]}">${frame(c.hero[0], pic(c.hero[0], c.hero[1], c.heroWide ? '(min-width: 1100px) 94vw, 100vw' : '(min-width: 1100px) 46vw, 100vw', false))}</button></figure>
+    <section class="pc-hero${heroCls}"><div class="wrap">
+      <figure class="piece hero-piece"><button class="zoom" type="button" aria-label="Ver en grande: ${c.hero[1]}">${frame(c.hero[0], pic(c.hero[0], c.hero[1], heroCls === ' is-wide' ? '(min-width: 1100px) 94vw, 100vw' : heroCls ? '(min-width: 1100px) 56vw, 100vw' : '(min-width: 1100px) 46vw, 100vw', false))}</button></figure>
       <div class="pc-text">
         <div class="pc-name"><p class="eyebrow" data-h="fade">${idea.name} · ${p.tipo}</p><h1 style="--lc: ${lc(p.name)}">${p.name}</h1></div>
         <p class="pc-line" data-h="up">${p.titular}</p>
