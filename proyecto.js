@@ -218,6 +218,7 @@
   root.classList.add('ready');
   if (!G || reduce) return;
   G.registerPlugin(ScrollTrigger, SplitText);
+  ScrollTrigger.config({ ignoreMobileResize: true }); // la barra del navegador del celular no recalcula la página
   if (window.Smooth) Smooth.init(); // desplazamiento suave en escritorio (smooth.js); va antes de cualquier ScrollTrigger
   const delay = PageWipe.reveal();
   // Portada por capas (intro.js): se monta ya, para que las capas carguen mientras pasa la cortina

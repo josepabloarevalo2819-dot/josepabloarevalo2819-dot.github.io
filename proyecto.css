@@ -224,6 +224,7 @@ html { scroll-padding-top: 96px; } /* el foco y los anclajes no quedan bajo la b
 
 .mask-line { padding: .1em 0 .04em; margin: -.1em 0 -.04em; }
 #caso { min-height: 100svh; }
+main { overflow-x: clip; } /* el cursor de selección espera fuera de la pieza: no debe ensanchar la página en el celular */
 .js:not(.ready) main { visibility: hidden; }
 
 @media (max-width: 1099px) {
@@ -278,4 +279,49 @@ html { scroll-padding-top: 96px; } /* el foco y los anclajes no quedan bajo la b
   .closer { padding: 88px 0 96px; }
   .closer h2 { font-size: clamp(32px, 9.4vw, 44px); } /* dos líneas también en el celular */
   .next strong { font-size: clamp(40px, 11vw, 56px); }
+}
+
+/* Celular con diagramación propia: en una sola columna la página se volvía una lista. Aquí cada parte
+   tiene su gesto: la obra entra en la primera pantalla y rompe los márgenes, las cifras bajan en escalera,
+   cada sección lleva su número grande calado y las cuadrículas abren con una pieza protagonista. */
+@media (max-width: 1099px) {
+  /* Portada: título, la pieza de borde a borde y después el texto */
+  .pc-hero { padding-top: 96px; }
+  .pc-hero .wrap, .pc-hero.is-wide .wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .pc-hero .pc-text, .pc-hero.is-wide .pc-text { display: contents; }
+  .pc-hero.is-wide .eyebrow, .pc-hero.is-wide h1, .pc-hero.is-wide .lead, .pc-hero.is-wide .meta, .pc-hero.is-wide .piece { grid-column: 1; grid-row: auto; align-self: auto; }
+  .pc-hero .eyebrow { order: 1; margin: 0; }
+  .pc-hero h1 { order: 2; margin: 14px 0 28px; }
+  .pc-hero .piece, .pc-hero.is-wide .piece { order: 3; width: calc(100% + 40px); margin: 0 -20px; justify-self: stretch; }
+  .pc-hero .piece .frame, .pc-hero .piece .zoom { border-radius: 0; }
+  .pc-hero .lead, .pc-hero.is-wide .lead { order: 4; position: relative; margin: 34px 0 30px; padding-left: 18px; font-size: 20px; }
+  .pc-hero .lead::before { content: ""; position: absolute; left: 0; top: .2em; bottom: .2em; width: 2px; background: var(--accent); }
+  .pc-hero .meta, .pc-hero.is-wide .meta { order: 5; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; }
+  .meta div:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .meta dd { font-size: 15px; }
+
+  /* Cifras en escalera: cada una baja y se corre a la derecha, se leen como un recorrido */
+  .stats { border: 0; padding: 20px 0 8px; }
+  .stats .wrap { display: block; }
+  .stat, .stat + .stat { padding: 18px 0 18px 16px; border: 0; border-left: 1px solid var(--hair); }
+  .stat:nth-child(2) { margin-left: 22%; }
+  .stat:nth-child(3) { margin-left: 44%; }
+  .stat b { font-size: clamp(54px, 16vw, 72px); }
+  .stat span { margin-top: 8px; font-size: 15px; }
+
+  /* Encabezados: el número de la sección, grande y calado detrás del título */
+  .block-head { position: relative; isolation: isolate; }
+  .block-head .kicker span { position: absolute; z-index: -1; top: -.32em; right: -4px; font: 700 clamp(120px, 38vw, 170px)/1 var(--font); font-stretch: 90%; letter-spacing: -.05em;
+    color: transparent; -webkit-text-stroke: 1.2px var(--accent); opacity: .42; pointer-events: none; }
+  .block-head .kicker span::after { content: none; }
+  .block-head .kicker { min-height: 1.3em; }
+
+  /* Cuadrículas impares: la primera pieza abre a todo el ancho y las demás siguen de a dos */
+  .grid:has(> .piece:last-child:nth-child(odd):not(:first-child)) > .piece:first-child { grid-column: 1 / -1; }
+  .grid:has(> .piece:last-child:nth-child(odd):not(:first-child)) > .piece:first-child .frame { width: min(100%, calc(70vh * var(--r, 1))); }
+
+  /* Siguiente proyecto: su pieza entra primero, ladeada como una tarjeta que se va a levantar */
+  .next .wrap { display: flex; flex-direction: column; gap: 0; }
+  .next-piece { order: -1; align-self: flex-end; width: 74%; margin-bottom: 36px; rotate: -3deg; box-shadow: 0 40px 70px -30px rgba(0,0,0,.8); }
+  .next-piece img { width: 100%; max-height: none; }
 }

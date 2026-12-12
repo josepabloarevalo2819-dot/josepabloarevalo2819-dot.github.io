@@ -3,7 +3,7 @@
   const root = document.documentElement;
   if (!window.gsap) { root.classList.remove('js'); }
   const G = window.gsap;
-  if (G) G.registerPlugin(ScrollTrigger, SplitText);
+  if (G) { G.registerPlugin(ScrollTrigger, SplitText); ScrollTrigger.config({ ignoreMobileResize: true }); }
   if (window.Smooth) Smooth.init(); // desplazamiento suave en escritorio (smooth.js); va antes de cualquier ScrollTrigger
   if (window.Atmos) Atmos.init(); // luz de fondo de toda la página (atmos.js)
 
@@ -185,7 +185,9 @@
       cubic(ideaNodes[0], H.l + 60, H.t + H.h + 14, ...top(R[0], 0));
       for (let i = 1; i < R.length; i++) cubic(ideaNodes[i], R[i - 1].l + R[i - 1].w * (i % 2 ? 0.92 : 0.08), R[i - 1].t + R[i - 1].h + 14, ...top(R[i], i));
       const last = R[R.length - 1];
-      miniNodes.forEach((m) => { const r = boxOf(m); cubic(m, last.l + last.w / 2, last.t + last.h + 14, r.l + r.w / 2, r.t - 14); });
+      // En cadena: de la última idea a «Sobre mí» y de ahí a «Contacto», un solo camino para una sola pluma
+      let prev = last;
+      miniNodes.forEach((m) => { const r = boxOf(m); cubic(m, prev.l + prev.w / 2, prev.t + prev.h + 14, r.l + r.w / 2, r.t - 14); prev = r; });
     }
     return out;
   }
@@ -546,13 +548,28 @@
   // (o en la idea anterior), la banda elástica baja con el cursor, clic en la siguiente idea y arrastre hacia
   // abajo: los manejadores se estiran y el hilo pasa de casi recto a su curva. Subir deshace el trazo.
   const PEN_SVG = '<svg viewBox="0 0 32 32"><path d="M3 29 8.6 14.6 17.4 5.8 26.2 14.6 17.4 23.4Z"/><path class="slit" d="M3 29 12.6 19.4"/><circle cx="13.6" cy="18.4" r="1.9"/></svg>';
+  // Una sola pluma para todo el camino del celular. Cada hilo se dibuja mientras la línea de lectura (60 % de la
+  // pantalla) baja de su inicio a su final, así los tramos van uno tras otro y nunca hay dos plumas a la vez.
+  // Entre un hilo y el siguiente la pluma espera sobre el último ancla; cuando empieza el hilo de la página,
+  // la pluma del hilo toma el relevo.
+  const MSZ = 36, MTP = [MSZ * 5 / 52, MSZ * 47 / 52];
+  let mcur = null, threadOn = false;
+  function drivePen() {
+    if (!mcur) return;
+    const act = wires.find((w) => w.st && w.st.p > 0.004 && w.st.p < 0.996);
+    let s = act && act.cs;
+    if (!act) { const done = [...wires].reverse().find((w) => w.st && w.st.p >= 0.996); if (done) s = { x: done.ex, y: done.ey, press: false, c: done.c }; }
+    if (!s || threadOn) { G.set(mcur, { autoAlpha: 0 }); return; }
+    mcur.style.setProperty('--ic', s.c);
+    G.set(mcur, { x: s.x - MTP[0], y: s.y - MTP[1], scale: s.press ? 0.86 : 1, transformOrigin: `${MTP[0]}px ${MTP[1]}px`, autoAlpha: 1 });
+  }
   function mobPen(w) {
     w.path.removeAttribute('mask');
-    const SZ = 40, TP = [SZ * 5 / 52, SZ * 47 / 52];
-    const cur = document.createElement('div'); cur.className = 'pen-cur'; cur.setAttribute('aria-hidden', 'true');
-    cur.style.setProperty('--sz', SZ + 'px'); cur.style.setProperty('--ic', w.c); cur.innerHTML = PEN_SVG;
-    board.append(cur); w.cur = cur;
-    const st = { p: 0 }; let pulsed = false;
+    if (!mcur || !mcur.isConnected) {
+      mcur = document.createElement('div'); mcur.className = 'pen-cur'; mcur.setAttribute('aria-hidden', 'true');
+      mcur.style.setProperty('--sz', MSZ + 'px'); mcur.innerHTML = PEN_SVG; board.append(mcur); G.set(mcur, { autoAlpha: 0 });
+    }
+    const st = { p: 0 }; let pulsed = false; w.st = st;
     const ramp = (a, b) => Math.min(1, Math.max(0, (st.p - a) / (b - a)));
     w.render = () => {
       const { sx, sy, ex, ey } = w, k = (ey - sy) * 0.55, p = st.p;
@@ -571,12 +588,15 @@
       w.pen.classList.toggle('sel', p > 0.56 && p < 0.985);
       w.d1.style.opacity = p > 0.05 ? 1 : 0; w.d2.style.opacity = p >= 0.995 ? 1 : 0;
       // El cursor: en la punta de la banda mientras baja, en la punta del manejador mientras arrastra
-      const cx = moving ? Ex : ex, cy = moving ? Ey : ey + h, press = (p > 0.04 && p < 0.09) || (p > 0.56 && p < 0.94);
-      G.set(cur, { x: cx - TP[0], y: cy - TP[1], scale: press ? 0.86 : 1, transformOrigin: `${TP[0]}px ${TP[1]}px`, autoAlpha: p > 0.03 && p < 0.985 ? 1 : 0 });
+      const cx = moving ? Ex : ex, cy = moving ? Ey : ey + h * (1 - ramp(0.94, 1)), press = (p > 0.04 && p < 0.09) || (p > 0.56 && p < 0.94);
+      w.cs = { x: cx, y: cy, press, c: w.c };
+      drivePen();
       if (!pulsed && p >= 0.995) { pulsed = true; startPulses([w], 0.4); }
     };
     w.render();
-    G.to(st, { p: 1, ease: 'none', onUpdate: w.render, scrollTrigger: { trigger: w.node, start: 'top 100%', end: 'top 56%', scrub: 0.5 } });
+    // Recorrido: desde que el inicio del hilo cruza la línea de lectura hasta un poco después de su final
+    const at = (y) => board.getBoundingClientRect().top + scrollY + y - innerHeight * 0.6;
+    G.to(st, { p: 1, ease: 'none', onUpdate: w.render, scrollTrigger: { trigger: board, start: () => at(w.sy), end: () => at(w.ey + Math.max(70, (w.ey - w.sy) * 0.5)), scrub: 0.4, invalidateOnRefresh: true } });
   }
   function landNode(tl, n, t) {
     const link = n.querySelector('.node-link');
@@ -688,13 +708,16 @@
     if (!tsvg || !sobreAv || !endCta || eyes.some((e) => !e)) return;
     const mr = mainEl.getBoundingClientRect();
     const R = (el) => { const r = el.getBoundingClientRect(); return { l: r.left - mr.left, t: r.top - mr.top, r: r.right - mr.left, b: r.bottom - mr.top, w: r.width, h: r.height }; };
-    const a = R(sobreAv), o = off.get(sobre) || { x: 0, y: 0 }, bd = R(board);
+    // En el celular sale de «Contacto», donde termina la cadena del mapa; en escritorio, del trazo del mapa
+    const cm = miniBy('contacto'), from = !S && cm ? cm : sobre, a = R(from.querySelector('.av') || sobreAv), o = off.get(from) || { x: 0, y: 0 }, bd = R(board);
     // En escritorio sigue al trazo del mapa desde donde sale; en el celular, desde el avatar de «Sobre mí»
     const S0 = S && S.exit ? [bd.l + S.exit[0], bd.t + S.exit[1]] : [a.l + a.w / 2 - o.x, a.b + 6 - o.y];
     const e1 = R(eyes[0]), e2 = R(eyes[1]), sec = R(document.getElementById('sobre-mi')), c = R(endCta);
     const X1 = Math.max(10, e1.l - 40), Y1 = e1.t + e1.h / 2, X2 = Math.max(10, e2.l - 40), Y2 = e2.t + e2.h / 2;
     const Yc = c.t + c.h / 2, Xc = c.l - 10, k = (Y1 - S0[1]) * 0.55;
-    const d = `M${S0} C${S0[0]},${S0[1] + k} ${X1},${Y1 - k} ${X1},${Y1} L${X1},${sec.b - 60}`
+    // En el celular baja al margen enseguida, para no cruzar la foto que viene debajo
+    const first = S ? `C${S0[0]},${S0[1] + k} ${X1},${Y1 - k} ${X1},${Y1}` : `C${S0[0]},${S0[1] + 50} ${X1},${S0[1] + 20} ${X1},${S0[1] + 100} L${X1},${Y1}`;
+    const d = `M${S0} ${first} L${X1},${sec.b - 60}`
       + ` C${X1},${sec.b + 40} ${X2},${Y2 - 140} ${X2},${Y2} L${X2},${Yc - 24} Q${X2},${Yc} ${X2 + 24},${Yc} L${Xc},${Yc}`;
     tsvg.setAttribute('width', mainEl.offsetWidth); tsvg.setAttribute('height', mainEl.offsetHeight);
     tsvg.innerHTML = `<path class="ghost" d="${d}"/><path class="line" d="${d}" pathLength="1" stroke-dasharray="1 1"/>`
@@ -722,7 +745,7 @@
       T.pen.innerHTML = PEN_SVG + '<span class="tag">José Pablo</span>';
       mainEl.append(T.pen);
     }
-    if (T.pen) { const sz = desk() ? 52 : 40; T.pen.style.setProperty('--sz', sz + 'px'); T.tipOff = [sz * 5 / 52, sz * 47 / 52]; }
+    if (T.pen) { const sz = desk() ? 52 : 34; T.pen.style.setProperty('--sz', sz + 'px'); T.tipOff = [sz * 5 / 52, sz * 47 / 52]; }
     T.drawn = -1; paintThread();
   }
   function paintThread() {
@@ -753,6 +776,7 @@
       T.pen.style.transform = `translate(${(p.x - T.tipOff[0]).toFixed(1)}px, ${(p.y - T.tipOff[1]).toFixed(1)}px) scale(${press ? 0.86 : 1})`;
       T.pen.style.transformOrigin = `${T.tipOff[0]}px ${T.tipOff[1]}px`;
       T.pen.classList.toggle('is-on', f > 0.004 && f < 0.999);
+      const on = f > 0.004; if (on !== threadOn) { threadOn = on; drivePen(); } // relevo con la pluma del mapa (celular)
     }
   }
   if (!reduce) G.ticker.add(() => {
@@ -856,8 +880,12 @@
       pic.addEventListener('pointerleave', () => { S4.forEach((q) => q(-10)); if (grab > -1) hs[grab].classList.remove('is-grab'); grab = -1; });
     }
   }
-  let rz;
+  let rz, lastW = innerWidth;
   addEventListener('resize', () => {
+    // En el celular la barra del navegador aparece y se esconde al bajar: eso cambia solo el alto y no debe
+    // recalcular el mapa a mitad del scroll (la pluma saltaba)
+    if (!fine && innerWidth === lastW) return;
+    lastW = innerWidth;
     clearTimeout(rz);
     rz = setTimeout(() => { off.forEach((o) => { o.x = 0; o.y = 0; }); [hub, ...nodes].forEach((el) => (el.style.translate = '')); fitFans(); measure(); if (mode !== (desk() ? 'desk' : 'mob')) { buildWires(); settle(); } else updateWires(); ScrollTrigger.refresh(); }, 150);
   });
